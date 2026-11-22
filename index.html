@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaneLock™ - Barangay Solar Streetlight Tamper & Telemetry Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Phosphor Icons for modern, clean UI -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Three.js for Interactive 3D Street & Solar Twin -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- ==================== SPLIT-SCREEN REFINED LOGIN ==================== -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-container">
+      <div class="login-hero">
+        <div class="login-brand">
+          <div class="login-brand-icon">
+            <i class="ph-bold ph-shield-check"></i>
+          </div>
+          <div class="login-brand-text">
+            <h2>PaneLock</h2>
+          </div>
+        </div>
+
+        <div class="login-hero-middle">
+          <h1 class="login-greeting">Hey, Hello!</h1>
+          <p class="login-location-text"><i class="ph-bold ph-map-pin"></i> Barangay Cogunan, Nasugbu, Batangas</p>
+        </div>
+
+        <div class="login-hero-footer">
+          <span>10-Pole Rural Solar Pilot</span>
+        </div>
+      </div>
+
+      <div class="login-form-side">
+        <div class="login-header-text">
+          <h3>Welcome Back</h3>
+          <p>Sign in to access solar streetlight monitoring</p>
+        </div>
+
+        <form id="authForm" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label for="loginRole">Personnel Designation / Role</label>
+            <select id="loginRole" class="form-select">
+              <option value="Tanod Duty Officer">Tanod Duty Officer (Barangay Security Desk)</option>
+              <option value="Engr. Jared Abellera">Engr. Jared Abellera (Maintenance Lead)</option>
+              <option value="Hon. Barangay Captain">Hon. Barangay Captain (LGU Executive)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPasscode">Passcode / PIN</label>
+            <input type="password" id="loginPasscode" class="form-input" value="cogunan2026" required>
+          </div>
+
+          <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary btn-block">Log In</button>
+          </div>
+
+          <div class="login-quick-roles">
+            <p class="quick-roles-title">Quick Demo Access:</p>
+            <div class="roles-grid">
+              <button type="button" class="btn-role-chip" onclick="quickSelectRole('Tanod Duty Officer', 'Barangay Police & Security')">
+                <i class="ph-bold ph-shield"></i>
+                <span>Tanod Officer</span>
+              </button>
+              <button type="button" class="btn-role-chip" onclick="quickSelectRole('Engr. Jared Abellera', 'Maintenance Lead')">
+                <i class="ph-bold ph-wrench"></i>
+                <span>Maintenance</span>
+              </button>
+              <button type="button" class="btn-role-chip" onclick="quickSelectRole('Hon. Barangay Captain', 'Executive LGU Office')">
+                <i class="ph-bold ph-buildings"></i>
+                <span>Brgy Captain</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="appShell" class="app-shell" style="display: none;">
+
+    <!-- Left Slim Navigation Rail -->
+    <aside class="app-sidebar">
+      <div class="sidebar-top">
+        <div class="app-logo" title="PaneLock™ Telemetry">
+          <i class="ph-bold ph-shield-check"></i>
+        </div>
+
+        <nav class="nav-rail">
+          <button class="rail-btn active" id="tabBtn-overview" title="Overview & 3D Twin" onclick="switchMainTab('overview')">
+            <i class="ph-bold ph-squares-four"></i>
+          </button>
+          <button class="rail-btn" id="tabBtn-fleet" title="Streetlight Fleet (10 Poles)" onclick="switchMainTab('fleet')">
+            <i class="ph-bold ph-sun-dim"></i>
+          </button>
+          <button class="rail-btn" id="tabBtn-alerts" title="Tamper Alerts & Triage" onclick="switchMainTab('alerts')">
+            <i class="ph-bold ph-warning-octagon"></i>
+            <span id="railAlertCount" class="rail-badge hidden">0</span>
+          </button>
+          <button class="rail-btn" id="tabBtn-maint" title="Maintenance Log Book" onclick="switchMainTab('maint')">
+            <i class="ph-bold ph-wrench"></i>
+          </button>
+          <button class="rail-btn" id="tabBtn-specs" title="PaneLock Specifications & Layout" onclick="switchMainTab('specs')">
+            <i class="ph-bold ph-file-text"></i>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="btn-sidebar-icon" title="Toggle Hardware Simulation Console" onclick="toggleSimDrawer()">
+          <i class="ph-bold ph-broadcast"></i>
+        </button>
+        <button class="btn-sidebar-icon" id="soundToggleBtn" title="Toggle Alarm Audio" onclick="toggleAudioSiren()">
+          <i id="soundIcon" class="ph-bold ph-speaker-high"></i>
+        </button>
+        <button class="user-avatar-btn" id="userAvatarBtn" title="Current Operator" onclick="logoutSession()">
+          <span id="avatarInitials">TO</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Working Container -->
+    <div class="app-main">
+
+      <!-- Ultra-Clean Top Navbar (Inspired by Floware Inspo) -->
+      <header class="main-header">
+        <div class="header-left">
+          <div class="header-brand-clean">
+            <i class="ph-bold ph-shield-check brand-icon-clean"></i>
+            <span class="brand-text-clean">PaneLock</span>
+          </div>
+          <div class="location-chip-clean">
+            <span>Brgy. Cogunan, Nasugbu</span>
+            <i class="ph-bold ph-caret-down"></i>
+          </div>
+        </div>
+
+        <!-- Center Clean Tabs (Floware Style) -->
+        <nav class="header-center-tabs">
+          <button class="clean-tab active" id="headTab-overview" onclick="switchMainTab('overview')">Overview</button>
+          <button class="clean-tab" id="headTab-fleet" onclick="switchMainTab('fleet')">Fleet (10)</button>
+          <button class="clean-tab" id="headTab-alerts" onclick="switchMainTab('alerts')">
+            Alerts <span id="topAlertDot" class="clean-tab-badge hidden">0</span>
+          </button>
+          <button class="clean-tab" id="headTab-maint" onclick="switchMainTab('maint')">Maintenance</button>
+          <button class="clean-tab" id="headTab-specs" onclick="switchMainTab('specs')">Specs & BOM</button>
+        </nav>
+
+        <div class="header-right">
+          <!-- Weather / Ambient Widget -->
+          <div class="weather-widget-clean" title="Nasugbu Ambient Weather">
+            <i class="ph-bold ph-sun"></i>
+            <span>29°C</span>
+          </div>
+
+          <!-- Simulation Drawer Button -->
+          <button class="btn-sim-clean" onclick="toggleSimDrawer()" title="Hardware Telemetry Simulator">
+            <i class="ph-bold ph-lightning"></i>
+            <span>Simulator</span>
+          </button>
+
+          <!-- User Badge -->
+          <div class="user-pill-clean" onclick="logoutSession()" title="Click to Sign Out">
+            <div class="avatar-circle" id="headerAvatarCircle">TO</div>
+            <div style="display:flex; flex-direction:column; line-height:1.1;">
+              <span id="navUserName" class="user-name-clean">Tanod Desk</span>
+              <span id="navUserRole" style="font-size:0.65rem; color:var(--ink-muted); display:none;">Barangay Security Desk</span>
+            </div>
+            <i class="ph-bold ph-sign-out logout-icon-clean"></i>
+          </div>
+        </div>
+      </header>
+
+      <!-- Simulation Control Drawer -->
+      <section id="simDrawer" class="sim-drawer">
+        <div class="sim-drawer-content">
+          <div class="sim-drawer-header">
+            <div class="sim-title">
+              <i class="ph-bold ph-lightning"></i>
+              <div>
+                <h3>PaneLock™ IoT Hardware Field Telemetry Simulator</h3>
+                <p>Simulate field events from the SW-420 tamper sensors & SIM800L GSM modules</p>
+              </div>
+            </div>
+            <button class="btn-sidebar-icon" onclick="toggleSimDrawer()"><i class="ph-bold ph-x"></i></button>
+          </div>
+
+          <div class="sim-controls-row">
+            <div class="form-group" style="margin-top:0;">
+              <label><i class="ph-bold ph-crosshair"></i> Select Target Streetlight (Poles 1–10):</label>
+              <select id="simTargetPoleSelect" class="form-select" onchange="onSimPoleChange(this.value)">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+
+            <div class="sim-actions-grid">
+              <button class="btn-trigger l1" onclick="fireSimAlert(1)">
+                <div class="trigger-icon"><i class="ph-bold ph-wave-sine"></i></div>
+                <div class="trigger-text">
+                  <strong>Simulate Level 1 Alert</strong>
+                  <span>Minor Vibration / Wind Gust</span>
+                </div>
+              </button>
+
+              <button class="btn-trigger l2" onclick="fireSimAlert(2)">
+                <div class="trigger-icon"><i class="ph-bold ph-warning"></i></div>
+                <div class="trigger-text">
+                  <strong>Simulate Level 2 Alert</strong>
+                  <span>Sustained Cage Movement / Breach</span>
+                </div>
+              </button>
+
+              <button class="btn-trigger priority" onclick="fireSimAlert(3)">
+                <div class="trigger-icon"><i class="ph-bold ph-warning-octagon"></i></div>
+                <div class="trigger-text">
+                  <strong>Simulate Priority Alert!</strong>
+                  <span>Cage Forced / Panel Infiltrated</span>
+                </div>
+              </button>
+
+              <button class="btn-trigger heartbeat" onclick="fireSimHeartbeat()">
+                <div class="trigger-icon"><i class="ph-bold ph-check-circle"></i></div>
+                <div class="trigger-text">
+                  <strong>Broadcast 24hr Heartbeat</strong>
+                  <span>SIM800L Daily Status SMS Check</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Priority Critical Alert Banner (Sleek, Compact, Non-intrusive) -->
+      <div id="criticalBanner" class="critical-alert-bar hidden">
+        <div class="alert-bar-left">
+          <i class="ph-bold ph-warning-octagon alert-bar-icon-clean"></i>
+          <span id="bannerTitle" class="alert-bar-headline">ALERT LEVEL 3: UNAUTHORIZED BREACH AT POLE-03</span>
+          <span id="bannerDesc" class="alert-bar-subline">Tamper sensor tripped without maintenance permit!</span>
+        </div>
+        <div class="alert-bar-actions">
+          <button class="btn-alert-action outline" onclick="switchMainTab('alerts')">View Alert</button>
+          <button class="btn-alert-action dispatch" onclick="openDispatchModal()">Dispatch Tanod</button>
+        </div>
+      </div>
+
+      <!-- ==================== MAIN CONTENT AREA ==================== -->
+      <main class="tab-content-area">
+
+        <!-- ==================== TAB 1: OVERVIEW & 3D DIGITAL TWIN ==================== -->
+        <section id="pane-overview" class="tab-pane active">
+          <!-- Main Top Grid: 3D Scene Viewport + Fleet Performance / Activity -->
+          <div class="overview-grid">
+
+            <!-- 3D Viewport Card -->
+            <div class="scene-3d-card">
+              <div class="scene-card-header">
+                <div class="scene-header-title">
+                  <i class="ph-bold ph-cube"></i>
+                  <div>
+                    <h3>Live Site 3D Twin</h3>
+                    <span>Barangay Cogunan Road • 10 Solar Poles with PaneLock Cages</span>
+                  </div>
+                </div>
+
+                <!-- Time of Day & Camera Controls -->
+                <div class="scene-header-right-tools">
+                  <div class="time-presets-bar">
+                    <button class="btn-time active" id="btnTime-day" onclick="setTimeOfDay('day')" title="Day (Solar Noon)"><i class="ph-bold ph-sun"></i> Day</button>
+                    <button class="btn-time" id="btnTime-afternoon" onclick="setTimeOfDay('afternoon')" title="Afternoon (Golden Sunset)"><i class="ph-bold ph-sun-horizon"></i> Afternoon</button>
+                    <button class="btn-time" id="btnTime-evening" onclick="setTimeOfDay('evening')" title="Evening (Dusk & Dark Mode)"><i class="ph-bold ph-cloud-moon"></i> Evening</button>
+                    <button class="btn-time btn-cycle" id="btnTimeCycle" onclick="toggleTimeAutoCycle()" title="Auto 24hr Cycle"><i id="cycleIcon" class="ph-bold ph-play"></i> Auto</button>
+                  </div>
+
+                  <div class="scene-controls">
+                    <button class="btn-scene-ctrl" title="Reset Camera" onclick="resetCamera3D()"><i class="ph-bold ph-arrows-clockwise"></i></button>
+                    <button class="btn-scene-ctrl" title="Zoom In" onclick="zoom3D(-8)"><i class="ph-bold ph-plus"></i></button>
+                    <button class="btn-scene-ctrl" title="Zoom Out" onclick="zoom3D(8)"><i class="ph-bold ph-minus"></i></button>
+                    <button class="btn-scene-ctrl" title="Rotate Road Angle" onclick="rotate3D()"><i class="ph-bold ph-compass"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- WebGL Canvas Mount -->
+              <div id="view3d" class="viewport-3d">
+                <!-- Floating Glassmorphic Unit Card (Directly inspired by Inspo 1) -->
+                <div id="floatingUnitCard" class="floating-unit-card">
+                  <div class="unit-card-top">
+                    <div class="unit-id-badge">
+                      <i class="ph-bold ph-sun-dim" style="color:var(--brand-primary);"></i>
+                      <h4 id="floatPoleId">Unit 01</h4>
+                    </div>
+                    <span id="floatStatusPill" class="status-pill ok">● SECURE</span>
+                  </div>
+
+                  <p class="unit-card-location">
+                    <i class="ph ph-map-pin"></i>
+                    <span id="floatPoleLoc">Barangay Hall Gate Outpost</span>
+                  </p>
+
+                  <div class="unit-mini-stats">
+                    <div class="unit-stat-mini">
+                      <span>Solar Battery</span>
+                      <strong id="floatBattery">12.9V (96%)</strong>
+                    </div>
+                    <div class="unit-stat-mini">
+                      <span>SW-420 Vibration</span>
+                      <strong id="floatVibration">0.02 g</strong>
+                    </div>
+                    <div class="unit-stat-mini">
+                      <span>GSM Signal</span>
+                      <strong id="floatGsm">-68 dBm</strong>
+                    </div>
+                    <div class="unit-stat-mini">
+                      <span>Fasteners</span>
+                      <strong id="floatScrews" style="font-size:0.75rem;">12/12 Torx Locked</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="viewport-hint">
+                  <i class="ph-bold ph-cursor-click"></i> Drag to rotate • Scroll to zoom • Click any pole to inspect
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Fleet Performance & Activity Stream -->
+            <div class="overview-side-panel">
+
+              <!-- Fleet Performance Card -->
+              <div class="fleet-summary-card">
+                <div class="card-title-row">
+                  <h3>Fleet Performance</h3>
+                  <a class="link-btn" onclick="switchMainTab('fleet')">View All Poles <i class="ph-bold ph-arrow-up-right"></i></a>
+                </div>
+
+                <div class="fleet-headline-metric">
+                  <span class="metric-big-num" id="kpiBigTotal">10</span>
+                  <span class="metric-big-label">Total Connected Systems</span>
+                </div>
+
+                <!-- Segmented Progress Bar -->
+                <div class="segmented-progress-bar">
+                  <div id="segOk" class="seg-fill ok" style="width: 100%;"></div>
+                  <div id="segL1" class="seg-fill l1" style="width: 0%;"></div>
+                  <div id="segL2" class="seg-fill l2" style="width: 0%;"></div>
+                  <div id="segPriority" class="seg-fill priority" style="width: 0%;"></div>
+                  <div id="segMaint" class="seg-fill maint" style="width: 0%;"></div>
+                </div>
+
+                <div class="fleet-breakdown-legend">
+                  <div class="breakdown-item">
+                    <span class="breakdown-label"><span class="dot-indicator ok"></span> Normal</span>
+                    <strong class="breakdown-val" id="cntOk">10</strong>
+                  </div>
+                  <div class="breakdown-item">
+                    <span class="breakdown-label"><span class="dot-indicator l1"></span> Vibration</span>
+                    <strong class="breakdown-val" id="cntL1">0</strong>
+                  </div>
+                  <div class="breakdown-item">
+                    <span class="breakdown-label"><span class="dot-indicator priority"></span> Breach</span>
+                    <strong class="breakdown-val" id="cntPriority">0</strong>
+                  </div>
+                  <div class="breakdown-item">
+                    <span class="breakdown-label"><span class="dot-indicator maint"></span> Work</span>
+                    <strong class="breakdown-val" id="cntMaint">0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Activity Stream -->
+              <div class="activity-stream-card">
+                <div class="card-title-row">
+                  <h3>Live Incident & Telemetry Stream</h3>
+                  <a class="link-btn" onclick="switchMainTab('alerts')">Alert Log <i class="ph-bold ph-arrow-up-right"></i></a>
+                </div>
+
+                <div id="activityStreamList" class="activity-list">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom: 6 Telemetry Trend Cards (Inspo 1 Style) -->
+          <div class="telemetry-grid">
+
+            <!-- Card 1: Solar Battery Storage -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-battery-charging"></i> Battery Storage</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big" id="teleBatteryVal">12.8 <span class="tele-val-unit">V / LiFePO4</span></div>
+                  <p class="tele-subtext" id="teleBatterySub">94% Capacity • 32 Hrs Remaining</p>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper" style="align-items: center;">
+                <div class="battery-gauge-bar">
+                  <div id="teleBatteryFill" class="battery-gauge-fill" style="width: 94%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Energy Generation -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-lightning"></i> Daily Solar Yield</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big">285 <span class="tele-val-unit">Wh / Day</span></div>
+                  <p class="tele-subtext">Peak Output: 56.4W at 12:15 PM</p>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper">
+                <svg class="tele-chart-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.4"/>
+                      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0,38 Q25,35 40,15 T60,8 T80,22 T100,38 L100,40 L0,40 Z" fill="url(#purpleGrad)"/>
+                  <path d="M0,38 Q25,35 40,15 T60,8 T80,22 T100,38" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 3: Sunlight Hours Captured -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-sun"></i> Sun Hours Captured</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big">6.8 <span class="tele-val-unit">Hours</span></div>
+                  <p class="tele-subtext">Mesh Loss Margin: &lt;14.2%</p>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper">
+                <svg class="tele-chart-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <rect x="5" y="24" width="6" height="16" rx="2" fill="#93c5fd"/>
+                  <rect x="18" y="16" width="6" height="24" rx="2" fill="#93c5fd"/>
+                  <rect x="31" y="8" width="6" height="32" rx="2" fill="#3b82f6"/>
+                  <rect x="44" y="4" width="6" height="36" rx="2" fill="#3b82f6"/>
+                  <rect x="57" y="6" width="6" height="34" rx="2" fill="#3b82f6"/>
+                  <rect x="70" y="14" width="6" height="26" rx="2" fill="#3b82f6"/>
+                  <rect x="83" y="22" width="6" height="18" rx="2" fill="#93c5fd"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 4: SW-420 Tamper Waveform Monitor -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-waveform"></i> SW-420 Vibration</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big" id="teleVibVal">0.02 <span class="tele-val-unit">g (Idle)</span></div>
+                  <span id="teleVibBadge" class="tele-badge optimal">● Calm / Normal</span>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper">
+                <svg id="teleVibSvg" class="tele-chart-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <!-- Waveform bars injected dynamically by app.js -->
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 5: SIM800L GSM Signal & Heartbeat -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-broadcast"></i> SIM800L Signal</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big">-68 <span class="tele-val-unit">dBm</span></div>
+                  <p class="tele-subtext">Daily SMS Heartbeat: 10/10 OK</p>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper">
+                <svg class="tele-chart-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <path d="M0,25 L15,22 L30,26 L45,20 L60,23 L75,18 L90,21 L100,19" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="100" cy="19" r="3" fill="#06b6d4"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 6: Panel & Cage Temperature Heat Matrix -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-thermometer-simple"></i> Panel Temp</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big">42.5 <span class="tele-val-unit">°C</span></div>
+                  <span class="tele-badge optimal">● Optimal Cooling</span>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper" style="align-items: center;">
+                <div class="heat-matrix-grid">
+                  <div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot"></div><div class="heat-dot hot"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot"></div>
+                  <div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot hot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot hot"></div><div class="heat-dot warm"></div>
+                  <div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div><div class="heat-dot hot"></div><div class="heat-dot"></div><div class="heat-dot"></div><div class="heat-dot warm"></div><div class="heat-dot"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: STREETLIGHT FLEET GRID ==================== -->
+        <section id="pane-fleet" class="tab-pane">
+          <!-- Clean, uncluttered page heading row -->
+          <div class="clean-page-header">
+            <div class="page-title-group">
+              <h2>Streetlight Fleet Directory</h2>
+              <span class="page-subline">10 connected solar streetlights along 1.2 km Cogunan rural road</span>
+            </div>
+
+            <div class="fleet-filter-bar">
+              <button class="filter-tab-btn active" onclick="filterFleetGrid('all', this)">All (10)</button>
+              <button class="filter-tab-btn" onclick="filterFleetGrid('alert', this)">With Alerts</button>
+              <button class="filter-tab-btn" onclick="filterFleetGrid('maint', this)">In Maintenance</button>
+            </div>
+          </div>
+
+          <div id="fleetGridContainer" class="fleet-grid-container">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: ALERTS & INCIDENT CENTER ==================== -->
+        <section id="pane-alerts" class="tab-pane">
+          <!-- Clean, uncluttered page heading row -->
+          <div class="clean-page-header">
+            <div class="page-title-group">
+              <h2>Alerts & Incident Triage</h2>
+              <span class="page-subline">Real-time SW-420 tamper detection & automated SMS queue</span>
+            </div>
+
+            <button class="btn btn-outline btn-sm" onclick="clearResolvedIncidents()">
+              <i class="ph-bold ph-check"></i> Clear Resolved
+            </button>
+          </div>
+
+          <div class="alert-triage-container">
+            <div class="alert-table-card">
+              <div class="table-header-padding">
+                <h3 style="font-size:0.95rem; font-weight:800;">Real-Time Alert Event Queue</h3>
+                <span style="font-size:0.75rem; color:var(--ink-muted);">Auto-Cross Referenced with Maintenance Log</span>
+              </div>
+
+              <div style="overflow-x: auto;">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>Severity</th>
+                      <th>Pole ID</th>
+                      <th>Location</th>
+                      <th>Event Triggered</th>
+                      <th>Time (PHT)</th>
+                      <th>Log Match Verification</th>
+                      <th>GSM SMS Broadcast</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alertTableBody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Side Protocol Guide -->
+            <div class="alert-rule-side">
+              <div class="info-guide-card">
+                <h4><i class="ph-bold ph-shield-warning"></i> Tri-Tier Response Protocol</h4>
+                <div class="tier-explainer-list">
+                  <div class="tier-item-box l1">
+                    <strong style="color:var(--status-level-1);">Level 1: Minor Vibration</strong>
+                    <p>Triggered by wind load or incidental bump. SW-420 logged for telemetry observation.</p>
+                  </div>
+                  <div class="tier-item-box l2">
+                    <strong style="color:var(--status-level-2);">Level 2: Sustained Cage Movement</strong>
+                    <p>Continuous vibration on steel mesh frame or access panel screws. Tanod patrol team dispatched.</p>
+                  </div>
+                  <div class="tier-item-box l3">
+                    <strong style="color:var(--status-priority);">Priority: Critical Infiltration / Theft</strong>
+                    <p>Cage forced open, panel disconnected, or telemetry cut! Immediate Tanod mobile team & PNP dispatch.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-guide-card">
+                <h4><i class="ph-bold ph-info"></i> False-Alarm Rule</h4>
+                <p style="font-size:0.78rem; color:var(--ink-secondary); line-height:1.5;">
+                  <strong>Rule from Project Proposal:</strong> When an alert matches a valid Maintenance Log permit, the system suppresses the sirens and marks it <em>[Authorized Work]</em>. Alerts without pre-logging are treated as <strong>theft in progress</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: MAINTENANCE LOG BOOK ==================== -->
+        <section id="pane-maint" class="tab-pane">
+          <!-- Clean, uncluttered page heading row -->
+          <div class="clean-page-header">
+            <div class="page-title-group">
+              <h2>Maintenance Log Book</h2>
+              <span class="page-subline">Pre-registration to avoid false alarms & security driver bit custody</span>
+            </div>
+
+            <button class="btn btn-primary btn-sm" onclick="openNewLogModal()">
+              <i class="ph-bold ph-plus"></i> Pre-Register Maintenance
+            </button>
+          </div>
+
+          <div class="maint-layout-grid">
+            <div class="maint-action-card">
+              <h3><i class="ph-bold ph-shield-check"></i> Standard Operating Procedure</h3>
+              <ol class="protocol-steps-list">
+                <li><strong>Pre-Registration:</strong> Before anyone climbs a pole or touches a cage, they register the pole number, task, and technician name with the maintenance office.</li>
+                <li><strong>Driver Bit Release:</strong> The technician signs out one of the registered 316 stainless pin-in-Torx security driver bits.</li>
+                <li><strong>Automated Matching:</strong> When the technician loosens the access panel, the SW-420 sensor fires an SMS alert. The dashboard automatically validates it against this log.</li>
+                <li><strong>Closure:</strong> Upon work completion, the cage is fastened, and the work order is marked completed to re-arm high-priority surveillance.</li>
+              </ol>
+            </div>
+
+            <div class="driver-register-card">
+              <h3><i class="ph-bold ph-key"></i> Registered Security Bit Custody</h3>
+              <div class="bit-custody-list">
+                <div class="bit-custody-row">
+                  <div class="bit-info-left">
+                    <i class="ph-bold ph-user-circle"></i>
+                    <div>
+                      <strong>Bit #1: Engr. Jared Jeffrey Abellera</strong>
+                      <span>Maintenance Lead / Project Lead</span>
+                    </div>
+                  </div>
+                  <span class="status-pill ok">● In Custody</span>
+                </div>
+
+                <div class="bit-custody-row">
+                  <div class="bit-info-left">
+                    <i class="ph-bold ph-user-circle"></i>
+                    <div>
+                      <strong>Bit #2: Roel Bendaña</strong>
+                      <span>QA & Testing Field Lead</span>
+                    </div>
+                  </div>
+                  <span class="status-pill ok">● In Custody</span>
+                </div>
+
+                <div class="bit-custody-row">
+                  <div class="bit-info-left">
+                    <i class="ph-bold ph-archive"></i>
+                    <div>
+                      <strong>Bit #3: Barangay Safe Vault (Spare)</strong>
+                      <span>Barangay Captain Office Custody</span>
+                    </div>
+                  </div>
+                  <span class="status-pill l1">● Vault Storage</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert-table-card">
+            <div class="table-header-padding">
+              <h3 style="font-size:0.95rem; font-weight:800;">Active & Past Maintenance Work Orders</h3>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Log ID</th>
+                    <th>Pole ID</th>
+                    <th>Technician</th>
+                    <th>Scheduled Task</th>
+                    <th>Security Bit ID</th>
+                    <th>Permit Window</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="maintenanceTableBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: SPECS & BENCH ANALYSIS ==================== -->
+        <section id="pane-specs" class="tab-pane">
+          <!-- Clean, uncluttered page heading row -->
+          <div class="clean-page-header">
+            <div class="page-title-group">
+              <h2>PaneLock™ Technical Specifications & BOM</h2>
+              <span class="page-subline">Engineering basis, premise layout (Figure 2), and estimated project budget</span>
+            </div>
+
+            <span class="badge-scope-pill"><i class="ph-bold ph-shield-check"></i> Pilot Scope: 10 Poles (₱36,150)</span>
+          </div>
+
+          <div class="specs-layout-grid">
+            <div class="spec-diagram-card">
+              <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+                <i class="ph-bold ph-image"></i> Proposed Premise Layout (Figure 2)
+              </h3>
+
+              <div class="diagram-preview-frame">
+                <img src="panelock_premise_diagram.png" alt="PaneLock Proposed Premise Layout" onerror="this.src='https://via.placeholder.com/600x400?text=PaneLock+Proposed+Layout';">
+              </div>
+
+              <div class="spec-key-points">
+                <div class="spec-point-box">
+                  <span>1. Steel Mesh Cage</span>
+                  <strong>1,400 × 650 × 450 mm welded steel cage</strong>
+                </div>
+                <div class="spec-point-box">
+                  <span>2. Tamper Sensor</span>
+                  <strong>SW-420 in IP65 weatherproof box</strong>
+                </div>
+                <div class="spec-point-box">
+                  <span>3. GSM & Controller</span>
+                  <strong>Arduino UNO R3 + SIM800L module at 3m height</strong>
+                </div>
+                <div class="spec-point-box">
+                  <span>4. Instant SMS</span>
+                  <strong>Automated alert to Barangay Maintenance Office</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="spec-tables-card">
+              <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+                <i class="ph-bold ph-coins"></i> 10-Pole Pilot Project Cost Breakdown
+              </h3>
+
+              <table class="cost-breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Component / Work Item</th>
+                    <th>Unit Cost (PHP)</th>
+                    <th>Qty / Pilot</th>
+                    <th>Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SW-420 Tamper / Vibration Sensor</td>
+                    <td>PHP 50</td>
+                    <td>10</td>
+                    <td>PHP 500</td>
+                  </tr>
+                  <tr>
+                    <td>Arduino Uno R3 Clone (ATmega328P)</td>
+                    <td>PHP 255</td>
+                    <td>10</td>
+                    <td>PHP 2,550</td>
+                  </tr>
+                  <tr>
+                    <td>SIM800L EVB V2.0 GSM Module</td>
+                    <td>PHP 355</td>
+                    <td>10</td>
+                    <td>PHP 3,550</td>
+                  </tr>
+                  <tr>
+                    <td>Prepaid SIM Card (One-time)</td>
+                    <td>PHP 40</td>
+                    <td>10</td>
+                    <td>PHP 400</td>
+                  </tr>
+                  <tr>
+                    <td>Welded Steel Mesh Cage & Pin-in-Torx Fasteners</td>
+                    <td>PHP 1,600</td>
+                    <td>10</td>
+                    <td>PHP 16,000</td>
+                  </tr>
+                  <tr>
+                    <td>IP65 Enclosure, Wiring, Relay & Weatherproofing</td>
+                    <td>PHP 400</td>
+                    <td>10</td>
+                    <td>PHP 4,000</td>
+                  </tr>
+                  <tr>
+                    <td>Installation Labor (~2 hrs/pole, 2-person crew)</td>
+                    <td>PHP 450</td>
+                    <td>10</td>
+                    <td>PHP 4,500</td>
+                  </tr>
+                  <tr>
+                    <td>Staff Orientation / Maintenance Procedure Training</td>
+                    <td>Lump sum</td>
+                    <td>1</td>
+                    <td>PHP 1,500</td>
+                  </tr>
+                  <tr>
+                    <td>Contingency Reserve (10% on Materials & Labor)</td>
+                    <td>10%</td>
+                    <td>1</td>
+                    <td>PHP 3,150</td>
+                  </tr>
+                  <tr class="total-row">
+                    <th colspan="3">TOTAL ESTIMATED PROJECT COST (10 Poles)</th>
+                    <th>PHP 36,150</th>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="proponents-card-bottom">
+                <h5><i class="ph-bold ph-users-three"></i> Team Hot Wheels Project Proponents</h5>
+                <div class="proponents-chips">
+                  <span class="proponent-chip">Jared Jeffrey Abellera (Lead)</span>
+                  <span class="proponent-chip">Mica Danah Paris (IoT Developer)</span>
+                  <span class="proponent-chip">Gemwil Alcaraz (Security Analyst)</span>
+                  <span class="proponent-chip">Roel Bendaña (QA Lead)</span>
+                  <span class="proponent-chip">Sofia La-Arni Tapongco (Systems)</span>
+                  <span class="proponent-chip">Theresa Valiente (Documentation)</span>
+                  <span class="proponent-chip">Erich Castillo (Costing)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: PRE-LOG MAINTENANCE ==================== -->
+  <div id="maintModal" class="modal-backdrop hidden">
+    <div class="modal-dialog-card">
+      <div class="modal-dialog-header">
+        <h3><i class="ph-bold ph-wrench" style="color:var(--brand-primary);"></i> Pre-Register Maintenance Work</h3>
+        <button class="btn-close-dialog" onclick="closeMaintModal()"><i class="ph-bold ph-x"></i></button>
+      </div>
+
+      <form onsubmit="submitNewMaintenance(event)">
+        <div class="modal-dialog-body">
+          <div class="form-group" style="margin-top:0;">
+            <label for="maintPoleSelect"><i class="ph-bold ph-sun-dim"></i> Target Streetlight Unit:</label>
+            <select id="maintPoleSelect" class="form-select" required>
+              <!-- Populated via JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="maintTechInput"><i class="ph-bold ph-user"></i> Technician / Staff Name:</label>
+            <input type="text" id="maintTechInput" class="form-input" value="Jared Jeffrey Abellera" required>
+          </div>
+
+          <div class="form-group">
+            <label for="maintTaskSelect"><i class="ph-bold ph-clipboard-text"></i> Maintenance Activity:</label>
+            <select id="maintTaskSelect" class="form-select" required>
+              <option value="Solar Panel Cleaning & Dust Wipe">Quarterly Solar Panel Cleaning & Dust Wipe</option>
+              <option value="Anti-Rust Paint Touch-up & Weld Check">Anti-Rust Paint Touch-up & Weld Inspection</option>
+              <option value="Security Screw & Gasket Replacement">Security Screw & Rubber Gasket Check</option>
+              <option value="SW-420 Sensor & GSM Module Test">SW-420 Sensor & SIM800L Test Trip</option>
+              <option value="LED Fixture / Solar Battery Inspection">LED Fixture & Battery Terminal Inspection</option>
+            </select>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.85rem;" class="form-group">
+            <div>
+              <label for="maintBitSelect"><i class="ph-bold ph-key"></i> Assigned Bit:</label>
+              <select id="maintBitSelect" class="form-select">
+                <option value="Bit #1 (Jared Abellera)">Bit #1 (Jared Abellera)</option>
+                <option value="Bit #2 (Roel Bendaña)">Bit #2 (Roel Bendaña)</option>
+                <option value="Bit #3 (Barangay Safe)">Bit #3 (Barangay Safe)</option>
+              </select>
+            </div>
+            <div>
+              <label for="maintDurationSelect"><i class="ph-bold ph-clock"></i> Permit Window:</label>
+              <select id="maintDurationSelect" class="form-select">
+                <option value="2">2 Hours (Standard)</option>
+                <option value="4">4 Hours</option>
+                <option value="8">Full Shift (8 Hrs)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-dialog-footer">
+          <button type="button" class="btn btn-outline" onclick="closeMaintModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="ph-bold ph-check"></i> Register Work Permit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: TANOD PATROL DISPATCH ==================== -->
+  <div id="dispatchModal" class="modal-backdrop hidden">
+    <div class="modal-dialog-card">
+      <div class="modal-dialog-header">
+        <h3><i class="ph-bold ph-police-car" style="color:var(--status-priority);"></i> Emergency Tanod Patrol Dispatch</h3>
+        <button class="btn-close-dialog" onclick="closeDispatchModal()"><i class="ph-bold ph-x"></i></button>
+      </div>
+
+      <div class="modal-dialog-body">
+        <div style="background:var(--status-priority-soft); border:1px solid var(--status-priority-border); border-radius:var(--radius-md); padding:0.85rem 1rem; margin-bottom:1.25rem;">
+          <h4 id="dispatchModalTarget" style="font-size:1.05rem; font-family:var(--font-mono); color:var(--status-priority);">Target: POLE-04</h4>
+          <p id="dispatchModalLocation" style="font-size:0.75rem; color:var(--ink-secondary);">Near Cogunan Elementary School Fence</p>
+          <div style="margin-top:0.4rem;">
+            <span class="status-pill priority">● UNAUTHORIZED THEFT IN PROGRESS</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:0;">
+          <label><i class="ph-bold ph-users"></i> Responding Patrol Team:</label>
+          <select id="dispatchUnitSelect" class="form-select">
+            <option value="Tanod Mobile Patrol Team Alpha">Tanod Mobile Patrol Team Alpha (Motorcycle Unit)</option>
+            <option value="Tanod Bantay Bayan Team Bravo">Tanod Bantay Bayan Team Bravo</option>
+            <option value="Nasugbu PNP Police Coordination">Nasugbu PNP Station 2 Liaison</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="ph-bold ph-radio"></i> Emergency Radio / SMS Dispatch Note:</label>
+          <textarea id="dispatchNotesText" class="form-input" style="height:76px; resize:none;">ALERT: SW-420 tamper sensor tripped at target pole without active maintenance log permit. Suspected solar panel theft. Proceed immediately with searchlights and inspect cage integrity.</textarea>
+        </div>
+      </div>
+
+      <div class="modal-dialog-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDispatchModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmTanodDispatch()"><i class="ph-bold ph-paper-plane-tilt"></i> Transmit Urgent Dispatch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Shelf -->
+  <div id="toastShelf" class="toast-shelf"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
