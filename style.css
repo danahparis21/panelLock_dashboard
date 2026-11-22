@@ -2307,3 +2307,306 @@ body.theme-dark .btn-time.active {
   .sim-controls-row { grid-template-columns: 1fr; }
   .sim-actions-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ==================== MOBILE RESPONSIVE (≤ 640px) ==================== */
+@media (max-width: 640px) {
+  /* ---- App Shell ---- */
+  .app-shell {
+    flex-direction: column;
+  }
+  .app-sidebar {
+    display: none !important;
+  }
+
+  /* ---- Top Header ---- */
+  .main-header {
+    height: auto;
+    padding: 0.65rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .header-left {
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+  }
+  .location-chip-clean {
+    display: none;
+  }
+  .header-center-tabs {
+    display: none !important;
+  }
+  .header-right {
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .user-pill-clean .user-name-clean {
+    display: none;
+  }
+  .weather-widget-clean span {
+    display: none;
+  }
+
+  /* ---- Mobile Bottom Nav (tab switcher) ---- */
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-subtle);
+    z-index: 100;
+    box-shadow: 0 -4px 16px rgba(15,23,42,0.08);
+  }
+  .mobile-nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.6rem 0.3rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-size: 0.6rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .mobile-nav-btn i {
+    font-size: 1.3rem;
+  }
+  .mobile-nav-btn.active {
+    color: var(--brand-primary);
+  }
+  .mobile-nav-btn .rail-badge {
+    position: absolute;
+    top: 6px;
+    right: 20%;
+    width: 14px;
+    height: 14px;
+    font-size: 0.55rem;
+    border-width: 1.5px;
+  }
+  body.theme-dark .mobile-bottom-nav {
+    background: #0f172a !important;
+    border-color: #1e293b !important;
+  }
+  body.theme-dark .mobile-nav-btn.active {
+    color: #a5b4fc !important;
+  }
+
+  /* ---- Content padding with bottom nav ---- */
+  .tab-content-area {
+    padding: 1rem 0.85rem 5rem;
+  }
+
+  /* ---- Alert Banner ---- */
+  .critical-alert-bar {
+    padding: 0.65rem 0.85rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-height: auto;
+  }
+  .alert-bar-left {
+    gap: 0.5rem;
+  }
+  .alert-bar-headline {
+    font-size: 0.72rem;
+  }
+  .alert-bar-subline {
+    display: none;
+  }
+  .alert-bar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* ---- Sim Drawer ---- */
+  .sim-drawer-content {
+    padding: 0.85rem 1rem;
+  }
+  .sim-actions-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  /* ---- Overview Grid ---- */
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  /* ---- 3D Scene Card Header ---- */
+  .scene-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+  }
+  .scene-header-right-tools {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .time-presets-bar {
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .btn-time {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.45rem;
+    gap: 0.2rem;
+  }
+  .scene-controls {
+    margin-left: auto;
+  }
+
+  /* ---- Telemetry KPI Grid ---- */
+  .telemetry-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .tele-card {
+    min-height: 140px;
+    padding: 0.85rem;
+  }
+  .tele-metric-value {
+    font-size: 1.3rem !important;
+  }
+
+  /* ---- Fleet Grid ---- */
+  .fleet-grid-container {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .pole-card-refined {
+    padding: 1rem;
+  }
+
+  /* ---- Fleet Filter Bar ---- */
+  .fleet-filter-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .filter-tab-bar {
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .table-search-box {
+    width: 100%;
+  }
+  .table-search-box input {
+    width: 100%;
+  }
+
+  /* ---- Alert Tab Table ---- */
+  .alert-triage-container {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .alert-table-card {
+    overflow-x: auto;
+  }
+  .modern-table {
+    min-width: 480px;
+  }
+  .alert-rule-side {
+    gap: 0.75rem;
+  }
+
+  /* ---- Maintenance Tab ---- */
+  .maint-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  /* ---- Specs Tab ---- */
+  .specs-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .spec-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* ---- Login Card ---- */
+  .login-container {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    max-width: 420px;
+  }
+  .login-hero {
+    display: none !important;
+  }
+  .login-form-side {
+    padding: 2rem 1.5rem;
+  }
+  .roles-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* ---- Modals ---- */
+  .modal-overlay {
+    padding: 0.75rem;
+    align-items: flex-end;
+  }
+  .modal-dialog-card {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  /* ---- Fleet Right Panel / Activity Stream ---- */
+  .fleet-summary-card,
+  .activity-stream-card {
+    padding: 1rem;
+  }
+
+  /* ---- Hero Numbers in KPI cards ---- */
+  .hero-num-huge {
+    font-size: 2.2rem !important;
+  }
+
+  /* ---- Page Headers ---- */
+  .clean-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+  }
+  .page-title-group h2 {
+    font-size: 1rem;
+  }
+
+  /* ---- Tanod Dispatch Modal (force vertical) ---- */
+  .tanod-panel-row {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* ---- Toast ---- */
+  .toast-shelf {
+    right: 0.75rem;
+    left: 0.75rem;
+    bottom: 5rem;
+  }
+  .toast-msg {
+    font-size: 0.78rem;
+    padding: 0.6rem 0.85rem;
+    gap: 0.5rem;
+  }
+}
+
+/* ==================== MOBILE BOTTOM NAV: hidden on desktop ==================== */
+.mobile-bottom-nav {
+  display: none;
+}
