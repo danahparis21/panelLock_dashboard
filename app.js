@@ -1029,6 +1029,9 @@ function switchMainTab(tabKey) {
   const targetPane = document.getElementById(`pane-${tabKey}`);
   if (targetPane) targetPane.classList.add("active");
 
+  // Sync mobile top strip & bottom nav
+  setMobileNav(tabKey);
+
   window.dispatchEvent(new Event("resize"));
 }
 
@@ -1609,34 +1612,44 @@ window.addEventListener("DOMContentLoaded", () => {
 // 12. MOBILE BOTTOM NAV HELPER
 // ==========================================
 function setMobileNav(tabKey) {
+  // Sync bottom nav buttons (kept for future / fallback)
   document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById(`mobileNav-${tabKey}`);
-  if (btn) btn.classList.add('active');
+  const bottomBtn = document.getElementById(`mobileNav-${tabKey}`);
+  if (bottomBtn) bottomBtn.classList.add('active');
+
+  // Sync top mobile tab strip
+  document.querySelectorAll('.mob-tab').forEach(b => b.classList.remove('active'));
+  const topBtn = document.getElementById(`mobTab-${tabKey}`);
+  if (topBtn) {
+    topBtn.classList.add('active');
+    // Scroll the strip so the active tab is visible
+    topBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
   // Scroll to top for a clean tab switch on mobile
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // Sync mobile alert badge whenever the sidebar badge updates
-const _origUpdateDashboard = typeof updateDashboard === 'function' ? updateDashboard : null;
 (function patchMobileBadge() {
   const mobileBadge = document.getElementById('mobileBadgeAlerts');
+  const mobTopBadge = document.getElementById('mobBadgeAlerts');
   const railBadge   = document.getElementById('railAlertCount');
-  if (!mobileBadge || !railBadge) {
-    // Try again after DOM is fully ready
+  if (!railBadge) {
     if (document.readyState !== 'complete') {
       window.addEventListener('load', patchMobileBadge);
     }
     return;
   }
-  // Observe the railBadge for changes and mirror to mobile badge
+  // Observe the railBadge for changes and mirror to mobile badges
   const observer = new MutationObserver(() => {
     const hidden = railBadge.classList.contains('hidden');
-    if (hidden) {
-      mobileBadge.style.display = 'none';
-    } else {
-      mobileBadge.textContent = railBadge.textContent;
-      mobileBadge.style.display = 'flex';
-    }
+    const count  = railBadge.textContent;
+    [mobileBadge, mobTopBadge].forEach(b => {
+      if (!b) return;
+      if (hidden) { b.style.display = 'none'; }
+      else { b.textContent = count; b.style.display = 'inline-flex'; }
+    });
   });
   observer.observe(railBadge, { attributes: true, characterData: true, childList: true, subtree: true });
 })();

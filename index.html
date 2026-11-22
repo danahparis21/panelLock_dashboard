@@ -179,6 +179,31 @@
             <i class="ph-bold ph-sign-out logout-icon-clean"></i>
           </div>
         </div>
+
+        <!-- Mobile Clean Tab Strip (Visible on mobile & tablet) -->
+        <nav class="mobile-tab-strip" id="mobileTabStrip">
+          <button class="mob-tab active" id="mobTab-overview" onclick="switchMainTab('overview')">
+            <i class="ph-bold ph-house-simple"></i>
+            <span>Overview</span>
+          </button>
+          <button class="mob-tab" id="mobTab-fleet" onclick="switchMainTab('fleet')">
+            <i class="ph-bold ph-traffic-cone"></i>
+            <span>Fleet</span>
+          </button>
+          <button class="mob-tab" id="mobTab-alerts" onclick="switchMainTab('alerts')">
+            <i class="ph-bold ph-bell"></i>
+            <span>Alerts</span>
+            <span class="mob-tab-badge" id="mobBadgeAlerts" style="display:none">0</span>
+          </button>
+          <button class="mob-tab" id="mobTab-maint" onclick="switchMainTab('maint')">
+            <i class="ph-bold ph-wrench"></i>
+            <span>Maint.</span>
+          </button>
+          <button class="mob-tab" id="mobTab-specs" onclick="switchMainTab('specs')">
+            <i class="ph-bold ph-file-text"></i>
+            <span>Specs</span>
+          </button>
+        </nav>
       </header>
 
       <!-- Simulation Control Drawer -->
@@ -241,8 +266,7 @@
       </section>
 
       <!-- Priority Critical Alert Banner (Sleek, Compact, Non-intrusive) -->
-      <div id="criticalBanner" class="critical-alert-bar hidden">
-        <div class="alert-bar-left">
+      <div id="criticalBanner" class="critical-alert-bar hidden">        <div class="alert-bar-left">
           <i class="ph-bold ph-warning-octagon alert-bar-icon-clean"></i>
           <span id="bannerTitle" class="alert-bar-headline">ALERT LEVEL 3: UNAUTHORIZED BREACH AT POLE-03</span>
           <span id="bannerDesc" class="alert-bar-subline">Tamper sensor tripped without maintenance permit!</span>
