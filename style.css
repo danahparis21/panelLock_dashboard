@@ -198,15 +198,23 @@ body.theme-dark .login-feat-icon {
   color: #a5b4fc !important;
 }
 
-body.theme-dark .login-3d-showcase {
-  background: rgba(15, 23, 42, 0.72) !important;
-  border-color: #1e293b !important;
-}
-
-body.theme-dark .login-3d-badge {
-  background: rgba(15, 23, 42, 0.9) !important;
+body.theme-dark .login-3d-hint {
+  background: rgba(15, 23, 42, 0.88) !important;
   border-color: #1e293b !important;
   color: #cbd5e1 !important;
+}
+
+body.theme-dark .login-submit-btn,
+body.theme-dark .btn-primary {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+  color: #ffffff !important;
+}
+
+body.theme-dark .login-submit-btn span,
+body.theme-dark .login-submit-btn i,
+body.theme-dark .btn-primary span,
+body.theme-dark .btn-primary i {
+  color: #ffffff !important;
 }
 
 body.theme-dark .login-card-backdrop-tilt {
@@ -437,13 +445,18 @@ body {
 .login-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 2000;
   display: flex;
   flex-direction: column;
   background: radial-gradient(ellipse at 15% 25%, #e0e7ff 0%, #f1f5f9 45%, #eef2ff 100%);
   overflow-y: auto;
   overflow-x: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* Hide mobile bottom nav while login overlay is active */
+body:has(#loginOverlay:not(.hidden)) .mobile-bottom-nav {
+  display: none !important;
 }
 
 .login-overlay.hidden {
@@ -490,14 +503,15 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1260px;
+  max-width: 1380px;
   min-height: 100vh;
   margin: 0 auto;
   padding: 1.75rem 2.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
+  box-sizing: border-box;
 }
 
 /* Top Bar */
@@ -577,20 +591,24 @@ body {
   50% { transform: scale(1.25); opacity: 0.75; }
 }
 
-/* Main 2-Column Grid */
+/* Main 3-Column Grid (Hero Copy | Huge 3D Pole | Floating Auth Card) */
 .login-main-grid {
   display: grid;
-  grid-template-columns: 1.18fr 0.82fr;
+  grid-template-columns: 1.05fr 0.72fr 0.88fr;
   align-items: center;
-  gap: 3rem;
+  gap: 1.5rem;
   margin: auto 0;
+}
+
+.login-main-grid > * {
+  min-width: 0;
 }
 
 /* LEFT HERO COLUMN */
 .login-hero-col {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .login-hero-access-tag {
@@ -684,16 +702,14 @@ body {
   font-weight: 500;
 }
 
-/* Interactive 3D PaneLock Pole Showcase */
-.login-3d-showcase {
+/* Huge Borderless Interactive 3D PaneLock Pole Stage */
+.login-pole-stage {
   position: relative;
-  height: 225px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(238, 242, 255, 0.72));
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  backdrop-filter: blur(12px);
-  overflow: hidden;
-  box-shadow: 0 12px 32px -8px rgba(79, 70, 229, 0.12);
+  height: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .login-pole-canvas {
@@ -706,22 +722,25 @@ body {
   cursor: grabbing;
 }
 
-.login-3d-badge {
+.login-3d-hint {
   position: absolute;
-  bottom: 0.75rem;
-  left: 0.85rem;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(226, 232, 240, 0.95);
   backdrop-filter: blur(8px);
   border-radius: 999px;
-  padding: 0.28rem 0.75rem;
-  font-size: 0.68rem;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--ink-secondary);
+  white-space: nowrap;
   pointer-events: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .login-3d-dot {
@@ -3089,13 +3108,18 @@ body.theme-dark .dispatch-theft-pill {
   .telemetry-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
+@media (max-width: 1024px) {
+  .login-main-grid { grid-template-columns: 1fr 0.9fr; gap: 1.5rem; }
+  .login-pole-stage { display: none; }
+}
+
 @media (max-width: 900px) {
   .app-sidebar { display: none !important; }
   .header-center-tabs { display: none !important; }
-  .login-page-wrap { padding: 1.25rem 1.25rem; }
-  .login-main-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .login-greeting { font-size: 2.25rem; }
-  .login-3d-showcase { height: 190px; }
+  .login-page-wrap { padding: 1.25rem; }
+  .login-main-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .login-greeting { font-size: 2.1rem; }
+  .login-pole-stage { display: none; }
   .telemetry-grid { grid-template-columns: repeat(2, 1fr); }
   .alert-triage-container { grid-template-columns: 1fr; }
   .maint-layout-grid { grid-template-columns: 1fr; }
@@ -3394,21 +3418,62 @@ body.theme-dark .dispatch-theft-pill {
 
   /* ---- Login Full Canvas ---- */
   .login-page-wrap {
-    padding: 1rem;
-    gap: 1.25rem;
+    padding: 0.9rem 1rem 1.5rem;
+    gap: 1rem;
+  }
+  .login-topbar {
+    gap: 0.5rem;
+  }
+  .login-brand-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.15rem;
+  }
+  .login-brand-text h2 {
+    font-size: 1.05rem;
+  }
+  .login-status-badge {
+    font-size: 0.68rem;
+    padding: 0.3rem 0.65rem;
   }
   .login-greeting {
-    font-size: 1.85rem;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .login-hero-desc {
+    font-size: 0.82rem;
+    line-height: 1.45;
   }
   .login-feature-grid {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
   }
-  .login-3d-showcase {
-    height: 170px;
+  .login-feat-card {
+    padding: 0.65rem 0.55rem;
+    border-radius: 12px;
+  }
+  .login-feat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+  }
+  .login-feat-card strong {
+    font-size: 0.7rem;
+  }
+  .login-feat-card span {
+    font-size: 0.62rem;
+  }
+  .login-pole-stage {
+    display: none;
+  }
+  .login-auth-col {
+    width: 100%;
+  }
+  .login-card-stack {
+    max-width: 100%;
   }
   .login-auth-card {
-    padding: 1.5rem 1.25rem;
+    padding: 1.35rem 1.15rem;
   }
   .login-card-backdrop-tilt {
     display: none;
@@ -3417,6 +3482,7 @@ body.theme-dark .dispatch-theft-pill {
     flex-direction: column;
     gap: 0.35rem;
     text-align: center;
+    font-size: 0.68rem;
   }
   .roles-grid {
     grid-template-columns: repeat(3, 1fr);

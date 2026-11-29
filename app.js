@@ -1733,13 +1733,13 @@ function initLoginPole3d() {
   if (container.dataset.initialized === "true") return;
   container.dataset.initialized = "true";
 
-  const W = () => container.clientWidth || 420;
-  const H = () => container.clientHeight || 225;
+  const W = () => container.clientWidth || 340;
+  const H = () => container.clientHeight || 540;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, W() / H(), 0.1, 100);
-  camera.position.set(4.8, 3.6, 5.6);
-  camera.lookAt(0, 1.5, 0);
+  const camera = new THREE.PerspectiveCamera(35, W() / H(), 0.1, 100);
+  camera.position.set(4.15, 2.8, 5.1);
+  camera.lookAt(0.18, 1.8, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setSize(W(), H());
@@ -1747,20 +1747,20 @@ function initLoginPole3d() {
   container.appendChild(renderer.domElement);
 
   // Lighting
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x6366f1, 1.15);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x6366f1, 1.2);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
   keyLight.position.set(5, 8, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0x818cf8, 1.4, 15);
+  const rimLight = new THREE.PointLight(0x818cf8, 1.5, 16);
   rimLight.position.set(-4, 4, -3);
   scene.add(rimLight);
 
   // Root assembly group
   const poleGroup = new THREE.Group();
-  poleGroup.position.y = -0.3;
+  poleGroup.position.y = 0;
   scene.add(poleGroup);
 
   // Floor ring
@@ -1784,45 +1784,56 @@ function initLoginPole3d() {
   base.position.y = 0.175;
   poleGroup.add(base);
 
-  // Main galvanized pole
+  // Main galvanized pole (y = 0.35 to 3.45)
   const mastMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.75 });
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 3.2, 16), mastMat);
-  mast.position.y = 1.75;
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 3.1, 16), mastMat);
+  mast.position.y = 1.9;
   poleGroup.add(mast);
 
-  // Luminaire arm
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.9, 12), mastMat);
-  arm.rotation.z = Math.PI / 2.6;
-  arm.position.set(0.38, 2.85, 0);
+  // Mounting collar on mast where arm attaches
+  const collar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 0.16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.8 })
+  );
+  collar.position.set(0, 2.65, 0);
+  poleGroup.add(collar);
+
+  // Luminaire arm mathematically connecting collar (0, 2.65, 0) to lampHead (0.82, 2.95, 0)
+  const armDx = 0.82;
+  const armDy = 0.30;
+  const armLen = Math.hypot(armDx, armDy);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, armLen, 12), mastMat);
+  arm.position.set(armDx / 2, 2.65 + armDy / 2, 0);
+  arm.rotation.z = -Math.atan2(armDx, armDy);
   poleGroup.add(arm);
 
-  // LED Head
+  // LED Head (attached directly at end of arm)
   const lampHead = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.1, 0.28),
+    new THREE.BoxGeometry(0.58, 0.11, 0.3),
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.8 })
   );
-  lampHead.position.set(0.78, 2.98, 0);
+  lampHead.position.set(0.95, 2.97, 0);
   poleGroup.add(lampHead);
 
   const ledLens = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.03, 0.2),
+    new THREE.BoxGeometry(0.44, 0.03, 0.22),
     new THREE.MeshBasicMaterial({ color: 0xfef08a })
   );
-  ledLens.position.set(0.78, 2.92, 0);
+  ledLens.position.set(0.95, 2.91, 0);
   poleGroup.add(ledLens);
 
-  // Subtle light cone
+  // Subtle light cone directly beneath LED lens
   const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(0.85, 2.2, 24, 1, true),
+    new THREE.ConeGeometry(0.92, 2.85, 24, 1, true),
     new THREE.MeshBasicMaterial({
       color: 0xfef08a,
       transparent: true,
-      opacity: 0.09,
+      opacity: 0.1,
       side: THREE.DoubleSide,
       depthWrite: false
     })
   );
-  cone.position.set(0.78, 1.82, 0);
+  cone.position.set(0.95, 1.48, 0);
   poleGroup.add(cone);
 
   // SW-420 & SIM800L Control Enclosure on pole
@@ -1830,18 +1841,26 @@ function initLoginPole3d() {
     new THREE.BoxGeometry(0.3, 0.38, 0.24),
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 })
   );
-  ctrlBox.position.set(-0.14, 2.45, 0);
+  ctrlBox.position.set(-0.14, 2.25, 0);
   poleGroup.add(ctrlBox);
 
   // Pulsing Telemetry LED on control box
   const statusLedMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
-  const statusLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), statusLedMat);
-  statusLed.position.set(-0.295, 2.52, 0.05);
+  const statusLed = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), statusLedMat);
+  statusLed.position.set(-0.295, 2.32, 0.05);
   poleGroup.add(statusLed);
+
+  // Top bracket connecting mast to solar panel
+  const topBracket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.07, 0.09, 0.18, 12),
+    mastMat
+  );
+  topBracket.position.set(0, 3.46, 0);
+  poleGroup.add(topBracket);
 
   // Solar Panel + PaneLock Steel Mesh Cage Group
   const panelGroup = new THREE.Group();
-  panelGroup.position.set(0, 3.42, 0);
+  panelGroup.position.set(0, 3.55, 0);
   panelGroup.rotation.z = -0.32;
   poleGroup.add(panelGroup);
 
