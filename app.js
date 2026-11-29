@@ -315,6 +315,19 @@ function quickSelectRole(name, roleTitle) {
   doLogin(name, roleTitle);
 }
 
+function toggleLoginPasscode(btn) {
+  const input = document.getElementById("loginPasscode");
+  const icon = btn.querySelector("i");
+  if (!input) return;
+  if (input.type === "password") {
+    input.type = "text";
+    icon.className = "ph-bold ph-eye-slash";
+  } else {
+    input.type = "password";
+    icon.className = "ph-bold ph-eye";
+  }
+}
+
 function doLogin(name, roleTitle) {
   sessionUser.name = name;
   sessionUser.role = roleTitle;
@@ -377,44 +390,130 @@ function renderFloatingCard() {
   const p = POLES.find(x => x.id === selectedPoleId) || POLES[0];
   if (!p) return;
 
-  document.getElementById("floatPoleId").textContent = `Unit ${String(p.id).padStart(2, '0')}`;
-  document.getElementById("floatPoleLoc").textContent = p.name;
-  document.getElementById("floatBattery").textContent = `${p.batteryV}V (${p.batteryPct}%)`;
-  document.getElementById("floatVibration").textContent = `${p.vibration.toFixed(2)} g`;
-  document.getElementById("floatGsm").textContent = `${p.gsmDbm} dBm`;
-  document.getElementById("floatScrews").textContent = p.status === 'priority' ? 'BREACHED / REMOVED' : '12/12 Torx Locked';
+  const floatPoleId = document.getElementById("floatPoleId");
+  if (floatPoleId) floatPoleId.textContent = `Unit ${String(p.id).padStart(2, '0')}`;
+
+  const floatPoleLoc = document.getElementById("floatPoleLoc");
+  if (floatPoleLoc) floatPoleLoc.textContent = p.name;
+
+  const floatBattery = document.getElementById("floatBattery");
+  if (floatBattery) floatBattery.textContent = `${p.batteryV}V (${p.batteryPct}%)`;
+
+  const floatCageStatus = document.getElementById("floatCageStatus");
+  if (floatCageStatus) {
+    if (p.status === 'priority') {
+      floatCageStatus.style.color = "var(--status-priority)";
+      floatCageStatus.textContent = "BREACHED / CUT";
+    } else if (p.status === 'l2') {
+      floatCageStatus.style.color = "var(--status-level-2)";
+      floatCageStatus.textContent = "TAMPER MOVEMENT";
+    } else if (p.status === 'maint') {
+      floatCageStatus.style.color = "var(--brand-primary)";
+      floatCageStatus.textContent = "Permitted Service";
+    } else {
+      floatCageStatus.style.color = "var(--status-ok)";
+      floatCageStatus.textContent = "Tamper-Proof Locked";
+    }
+  }
+
+  const floatVib = document.getElementById("floatVibration");
+  if (floatVib) floatVib.textContent = `${p.vibration.toFixed(2)} g`;
+
+  const floatGsm = document.getElementById("floatGsm");
+  if (floatGsm) floatGsm.textContent = `${p.gsmDbm} dBm`;
+
+  const floatScrews = document.getElementById("floatScrews");
+  if (floatScrews) floatScrews.textContent = p.status === 'priority' ? 'BREACHED / REMOVED' : p.status === 'l2' ? '8/12 Torx Tampered' : '12/12 Torx Locked';
+
+  const restoreText = document.getElementById("restoreUnitText");
+  if (restoreText) restoreText.textContent = `Show Unit ${String(p.id).padStart(2, '0')} Details`;
 
   const pill = document.getElementById("floatStatusPill");
-  pill.className = `status-pill ${p.status}`;
+  if (pill) {
+    pill.className = `status-pill ${p.status}`;
+    if (p.status === 'ok') pill.textContent = "● SECURE";
+    else if (p.status === 'l1') pill.textContent = "▲ VIBRATION (L1)";
+    else if (p.status === 'l2') pill.textContent = "▲ CAGE BREACH (L2)";
+    else if (p.status === 'priority') pill.textContent = "● PRIORITY: THEFT";
+    else if (p.status === 'maint') pill.textContent = "● WORK IN PROGRESS";
+  }
 
-  if (p.status === 'ok') pill.textContent = "● SECURE";
-  else if (p.status === 'l1') pill.textContent = "▲ VIBRATION (L1)";
-  else if (p.status === 'l2') pill.textContent = "▲ CAGE BREACH (L2)";
-  else if (p.status === 'priority') pill.textContent = "● PRIORITY: THEFT";
-  else if (p.status === 'maint') pill.textContent = "● WORK IN PROGRESS";
+  // Update telemetry Card 3: Cage Fasteners & Mesh Status
+  const teleFastVal = document.getElementById("teleFastenersVal");
+  const teleFastFill = document.getElementById("teleFastenersFill");
+  if (teleFastVal) {
+    if (p.status === 'priority') {
+      teleFastVal.innerHTML = `0 / 12 <span class="tele-val-unit">Compromised</span>`;
+      if (teleFastFill) {
+        teleFastFill.style.width = "0%";
+        teleFastFill.style.background = "var(--status-priority)";
+      }
+    } else if (p.status === 'l2') {
+      teleFastVal.innerHTML = `8 / 12 <span class="tele-val-unit">Tampered</span>`;
+      if (teleFastFill) {
+        teleFastFill.style.width = "65%";
+        teleFastFill.style.background = "var(--status-level-2)";
+      }
+    } else {
+      teleFastVal.innerHTML = `12 / 12 <span class="tele-val-unit">Torx Locked</span>`;
+      if (teleFastFill) {
+        teleFastFill.style.width = "100%";
+        teleFastFill.style.background = "var(--brand-primary)";
+      }
+    }
+  }
 
-  // Also update telemetry card #1 (Battery) and #4 (Vibration)
-  document.getElementById("teleBatteryVal").innerHTML = `${p.batteryV} <span class="tele-val-unit">V / LiFePO4</span>`;
-  document.getElementById("teleBatterySub").textContent = `${p.batteryPct}% Capacity • 32 Hrs Remaining`;
-  document.getElementById("teleBatteryFill").style.width = `${p.batteryPct}%`;
-
-  document.getElementById("teleVibVal").innerHTML = `${p.vibration.toFixed(2)} <span class="tele-val-unit">g</span>`;
+  // Update telemetry Card 1: SW-420 Vibration
+  const teleVibVal = document.getElementById("teleVibVal");
+  if (teleVibVal) teleVibVal.innerHTML = `${p.vibration.toFixed(2)} <span class="tele-val-unit">g</span>`;
   const teleVibBadge = document.getElementById("teleVibBadge");
-  if (p.vibration > 0.5) {
-    teleVibBadge.className = "tele-badge";
-    teleVibBadge.style.background = "var(--status-priority-soft)";
-    teleVibBadge.style.color = "var(--status-priority)";
-    teleVibBadge.textContent = "● CRITICAL VIBRATION";
-  } else if (p.vibration > 0.08) {
-    teleVibBadge.className = "tele-badge";
-    teleVibBadge.style.background = "var(--status-level-1-soft)";
-    teleVibBadge.style.color = "var(--status-level-1)";
-    teleVibBadge.textContent = "● VIBRATION ACTIVE";
+  if (teleVibBadge) {
+    if (p.vibration > 0.5) {
+      teleVibBadge.className = "tele-badge";
+      teleVibBadge.style.background = "var(--status-priority-soft)";
+      teleVibBadge.style.color = "var(--status-priority)";
+      teleVibBadge.textContent = "● CRITICAL VIBRATION";
+    } else if (p.vibration > 0.08) {
+      teleVibBadge.className = "tele-badge";
+      teleVibBadge.style.background = "var(--status-level-1-soft)";
+      teleVibBadge.style.color = "var(--status-level-1)";
+      teleVibBadge.textContent = "● VIBRATION ACTIVE";
+    } else {
+      teleVibBadge.className = "tele-badge optimal";
+      teleVibBadge.style.background = "";
+      teleVibBadge.style.color = "";
+      teleVibBadge.textContent = "● Calm / Normal";
+    }
+  }
+
+  // Gracefully guard deprecated simulated battery telemetry if still queried
+  const teleBatVal = document.getElementById("teleBatteryVal");
+  if (teleBatVal) teleBatVal.innerHTML = `${p.batteryV} <span class="tele-val-unit">V / LiFePO4</span>`;
+  const teleBatSub = document.getElementById("teleBatterySub");
+  if (teleBatSub) teleBatSub.textContent = `${p.batteryPct}% Capacity • 32 Hrs Remaining`;
+  const teleBatFill = document.getElementById("teleBatteryFill");
+  if (teleBatFill) teleBatFill.style.width = `${p.batteryPct}%`;
+}
+
+// Toggle or hide/show floating unit 3D card
+function toggleFloatingUnitCard(forceState) {
+  const card = document.getElementById("floatingUnitCard");
+  const restoreBtn = document.getElementById("btnFloatingUnitRestore");
+  const icon = document.getElementById("toggleCardIcon");
+  if (!card) return;
+
+  const shouldShow = (typeof forceState === "boolean")
+    ? forceState
+    : card.classList.contains("collapsed");
+
+  if (shouldShow) {
+    card.classList.remove("collapsed");
+    if (restoreBtn) restoreBtn.classList.add("hidden");
+    if (icon) icon.className = "ph-bold ph-eye";
   } else {
-    teleVibBadge.className = "tele-badge optimal";
-    teleVibBadge.style.background = "";
-    teleVibBadge.style.color = "";
-    teleVibBadge.textContent = "● Calm / Normal";
+    card.classList.add("collapsed");
+    if (restoreBtn) restoreBtn.classList.remove("hidden");
+    if (icon) icon.className = "ph-bold ph-eye-slash";
   }
 }
 
@@ -496,6 +595,7 @@ function renderActivityStream() {
 // Fleet Grid Tab
 function renderFleetGrid(filter = 'all') {
   const container = document.getElementById("fleetGridContainer");
+  if (!container) return;
   container.innerHTML = "";
 
   const filtered = POLES.filter(p => {
@@ -653,17 +753,31 @@ function renderAlertTable() {
 
     const authPill = alert.isAuthorized
       ? `<span class="status-pill ok"><i class="ph-bold ph-check"></i> Authorized (Logged)</span>`
-      : `<span class="status-pill priority"><i class="ph-bold ph-warning"></i> NO LOG (UNAUTHORIZED)</span>`;
+      : `<span class="status-pill priority"><i class="ph-bold ph-warning"></i> UNREGISTERED TAMPER</span>`;
 
     let actionBtn = "";
-    if (!alert.isAuthorized && alert.status !== 'Resolved') {
-      actionBtn = `<button class="btn btn-sm btn-danger" onclick="openDispatchModalForAlert('${alert.id}')">
-        <i class="ph-bold ph-police-car"></i> Dispatch
-      </button>`;
+    if (alert.status === 'Resolved') {
+      actionBtn = `
+        <div style="display:inline-flex; align-items:center; gap:0.45rem;">
+          <span class="status-pill ok" style="padding:0.25rem 0.65rem;"><i class="ph-bold ph-check-circle"></i> Resolved & Armed</span>
+          <button class="btn btn-sm btn-outline" onclick="removeAlertRecord('${alert.id}')" title="Dismiss record" style="padding:0.25rem 0.5rem;">
+            <i class="ph-bold ph-trash"></i>
+          </button>
+        </div>
+      `;
     } else {
-      actionBtn = `<button class="btn btn-sm btn-outline" onclick="resolveIncident('${alert.id}')">
-        <i class="ph-bold ph-check"></i> Clear
-      </button>`;
+      actionBtn = `
+        <div style="display:inline-flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+          ${!alert.isAuthorized ? `
+            <button class="btn btn-sm btn-danger" onclick="openDispatchModalForAlert('${alert.id}')" title="Dispatch Tanod Mobile Patrol">
+              <i class="ph-bold ph-police-car"></i> Dispatch
+            </button>
+          ` : ''}
+          <button class="btn btn-sm btn-success" onclick="resolveIncident('${alert.id}')" title="Mark physical cage checked, fixed, and re-arm pole to secure">
+            <i class="ph-bold ph-check-circle"></i> Mark Fixed
+          </button>
+        </div>
+      `;
     }
 
     tr.innerHTML = `
@@ -792,7 +906,7 @@ function executeSimTrigger(poleId, level) {
     p.vibration = 0.58;
     p.screws = hasAuthLog ? "Access Panel Opened (Permitted)" : "Torx Security Screws Being Tampered!";
     title = `Level 2: Sustained Cage Movement at ${p.code}`;
-    desc = `Continuous movement detected on steel mesh frame. Unauthorized access attempt.`;
+    desc = `Continuous movement detected on steel mesh frame. Suspected theft attempt in progress.`;
   } else if (level === 3) {
     p.status = 'priority';
     p.vibration = 1.35;
@@ -874,7 +988,7 @@ function fireSimHeartbeat() {
 
 function showCriticalBanner(code, level, msg) {
   const banner = document.getElementById("criticalBanner");
-  document.getElementById("bannerTitle").textContent = `ALERT LEVEL ${level}: UNAUTHORIZED BREACH AT ${code}`;
+  document.getElementById("bannerTitle").textContent = `ALERT LEVEL ${level}: ACTIVE BREACH AT ${code}`;
   document.getElementById("bannerDesc").textContent = msg;
   banner.classList.remove("hidden");
 }
@@ -1038,6 +1152,7 @@ function switchMainTab(tabKey) {
 // Selection of pole
 function selectPole(id) {
   selectedPoleId = id;
+  toggleFloatingUnitCard(true);
   renderFloatingCard();
   renderTelemetryWaveform();
   if (scene3dController) {
