@@ -591,13 +591,28 @@ body:has(#loginOverlay:not(.hidden)) .mobile-bottom-nav {
   50% { transform: scale(1.25); opacity: 0.75; }
 }
 
-/* Main 3-Column Grid (Hero Copy | Huge 3D Pole | Floating Auth Card) */
+/* Main 3-Column Grid */
 .login-main-grid {
   display: grid;
   grid-template-columns: 1.05fr 0.72fr 0.88fr;
   align-items: center;
   gap: 1.5rem;
   margin: auto 0;
+}
+
+@media (min-width: 1025px) {
+  .login-main-grid {
+    grid-template-columns: 0.72fr 0.88fr 1.05fr;
+  }
+  .login-pole-stage {
+    order: 1;
+  }
+  .login-auth-col {
+    order: 2;
+  }
+  .login-hero-col {
+    order: 3;
+  }
 }
 
 .login-main-grid > * {
