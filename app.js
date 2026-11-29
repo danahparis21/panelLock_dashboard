@@ -1721,7 +1721,208 @@ function showToast(message, type = 'info') {
 window.addEventListener("DOMContentLoaded", () => {
   populateDropdowns();
   renderAll();
+  initLoginPole3d();
 });
+
+// ==========================================
+// 11B. LOGIN 3D PANELOCK POLE SHOWCASE
+// ==========================================
+function initLoginPole3d() {
+  const container = document.getElementById("loginPole3d");
+  if (!container || typeof THREE === "undefined") return;
+  if (container.dataset.initialized === "true") return;
+  container.dataset.initialized = "true";
+
+  const W = () => container.clientWidth || 420;
+  const H = () => container.clientHeight || 225;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, W() / H(), 0.1, 100);
+  camera.position.set(4.8, 3.6, 5.6);
+  camera.lookAt(0, 1.5, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(W(), H());
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // Lighting
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x6366f1, 1.15);
+  scene.add(hemi);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+  keyLight.position.set(5, 8, 5);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.PointLight(0x818cf8, 1.4, 15);
+  rimLight.position.set(-4, 4, -3);
+  scene.add(rimLight);
+
+  // Root assembly group
+  const poleGroup = new THREE.Group();
+  poleGroup.position.y = -0.3;
+  scene.add(poleGroup);
+
+  // Floor ring
+  const ringGeo = new THREE.RingGeometry(1.1, 1.25, 48);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x6366f1,
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide
+  });
+  const floorRing = new THREE.Mesh(ringGeo, ringMat);
+  floorRing.rotation.x = -Math.PI / 2;
+  floorRing.position.y = 0.02;
+  poleGroup.add(floorRing);
+
+  // Concrete base
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.38, 0.35, 16),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75, metalness: 0.2 })
+  );
+  base.position.y = 0.175;
+  poleGroup.add(base);
+
+  // Main galvanized pole
+  const mastMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.75 });
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 3.2, 16), mastMat);
+  mast.position.y = 1.75;
+  poleGroup.add(mast);
+
+  // Luminaire arm
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.9, 12), mastMat);
+  arm.rotation.z = Math.PI / 2.6;
+  arm.position.set(0.38, 2.85, 0);
+  poleGroup.add(arm);
+
+  // LED Head
+  const lampHead = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.1, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.8 })
+  );
+  lampHead.position.set(0.78, 2.98, 0);
+  poleGroup.add(lampHead);
+
+  const ledLens = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.03, 0.2),
+    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+  );
+  ledLens.position.set(0.78, 2.92, 0);
+  poleGroup.add(ledLens);
+
+  // Subtle light cone
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.85, 2.2, 24, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.09,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    })
+  );
+  cone.position.set(0.78, 1.82, 0);
+  poleGroup.add(cone);
+
+  // SW-420 & SIM800L Control Enclosure on pole
+  const ctrlBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 0.38, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 })
+  );
+  ctrlBox.position.set(-0.14, 2.45, 0);
+  poleGroup.add(ctrlBox);
+
+  // Pulsing Telemetry LED on control box
+  const statusLedMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+  const statusLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), statusLedMat);
+  statusLed.position.set(-0.295, 2.52, 0.05);
+  poleGroup.add(statusLed);
+
+  // Solar Panel + PaneLock Steel Mesh Cage Group
+  const panelGroup = new THREE.Group();
+  panelGroup.position.set(0, 3.42, 0);
+  panelGroup.rotation.z = -0.32;
+  poleGroup.add(panelGroup);
+
+  // Solar Panel
+  const panelFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.45, 0.06, 0.95),
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.85 })
+  );
+  panelGroup.add(panelFrame);
+
+  const solarCells = new THREE.Mesh(
+    new THREE.BoxGeometry(1.36, 0.07, 0.86),
+    new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.2, metalness: 0.6 })
+  );
+  panelGroup.add(solarCells);
+
+  // PaneLock Protective Steel Mesh Cage
+  const cageGeo = new THREE.BoxGeometry(1.62, 0.24, 1.12);
+  const cageEdges = new THREE.EdgesGeometry(cageGeo);
+  const cageWire = new THREE.LineSegments(
+    cageEdges,
+    new THREE.LineBasicMaterial({ color: 0x4f46e5, transparent: true, opacity: 0.95 })
+  );
+  panelGroup.add(cageWire);
+
+  // Cross mesh bars on cage top for extra detail
+  const barMat = new THREE.MeshStandardMaterial({ color: 0x6366f1, metalness: 0.8, roughness: 0.25 });
+  [-0.5, 0, 0.5].forEach(xPos => {
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.12, 8), barMat);
+    bar.rotation.x = Math.PI / 2;
+    bar.position.set(xPos, 0.12, 0);
+    panelGroup.add(bar);
+  });
+
+  // Drag to rotate interaction
+  let isDragging = false;
+  let prevX = 0;
+  let targetRotY = -0.5;
+  let currentRotY = -0.5;
+
+  container.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    prevX = e.clientX;
+  });
+  window.addEventListener("pointerup", () => { isDragging = false; });
+  window.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    prevX = e.clientX;
+    targetRotY += dx * 0.012;
+  });
+
+  // Resize support
+  window.addEventListener("resize", () => {
+    const overlay = document.getElementById("loginOverlay");
+    if (overlay && overlay.classList.contains("hidden")) return;
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+    renderer.setSize(W(), H());
+  });
+
+  // Animation loop (pauses when login overlay is hidden)
+  let t = 0;
+  function animateLoginPole() {
+    requestAnimationFrame(animateLoginPole);
+    const overlay = document.getElementById("loginOverlay");
+    if (overlay && overlay.classList.contains("hidden")) return;
+
+    t += 0.03;
+    if (!isDragging) targetRotY += 0.0055;
+    currentRotY += (targetRotY - currentRotY) * 0.1;
+    poleGroup.rotation.y = currentRotY;
+
+    // Pulse status LED
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+    statusLedMat.color.setRGB(0.06, 0.65 + pulse * 0.3, 0.45 + pulse * 0.2);
+
+    renderer.render(scene, camera);
+  }
+  animateLoginPole();
+}
 
 // ==========================================
 // 12. MOBILE BOTTOM NAV HELPER

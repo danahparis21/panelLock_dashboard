@@ -20,144 +20,160 @@
 
 <body>
 
-  <!-- ==================== SPLIT-SCREEN REFINED LOGIN ==================== -->
+  <!-- ==================== FULL-CANVAS REFINED LOGIN ==================== -->
   <div id="loginOverlay" class="login-overlay">
-    <div class="login-container">
+    <!-- Ambient background blobs -->
+    <div class="login-aura login-aura--1"></div>
+    <div class="login-aura login-aura--2"></div>
+    <div class="login-aura login-aura--3"></div>
 
-      <!-- LEFT: Brand Hero Panel -->
-      <div class="login-hero">
-        <!-- Decorative blobs -->
-        <div class="login-hero-blob login-hero-blob--1"></div>
-        <div class="login-hero-blob login-hero-blob--2"></div>
-
-        <!-- Brand row -->
+    <div class="login-page-wrap">
+      <!-- Top Bar -->
+      <header class="login-topbar">
         <div class="login-brand">
           <div class="login-brand-icon">
             <i class="ph-bold ph-shield-check"></i>
           </div>
           <div class="login-brand-text">
             <h2>PaneLock™</h2>
-            <span class="login-brand-sub">IoT Security System</span>
+            <span class="login-brand-sub">Barangay Solar Security</span>
           </div>
         </div>
 
-        <!-- Status badge -->
-        <div class="login-status-badge">
+        <div class="login-status-badge glow-pill">
           <span class="login-status-dot"></span>
           System Operational
         </div>
+      </header>
 
-        <!-- Main headline -->
-        <div class="login-hero-middle">
-          <div class="login-hero-access-tag">
-            <i class="ph-bold ph-lock-key"></i> Authorized Personnel Access
+      <!-- Main 2-Column Content -->
+      <div class="login-main-grid">
+        <!-- LEFT: Hero Copy + Feature Cards + 3D PaneLock Pole Model -->
+        <div class="login-hero-col">
+          <div class="login-hero-top">
+            <div class="login-hero-access-tag">
+              <i class="ph-bold ph-lock-key"></i> Authorized Personnel Access
+            </div>
+            <h1 class="login-greeting">A secure gateway to<br><span class="login-greeting-accent">barangay safety.</span></h1>
+            <p class="login-hero-desc">Monitor tamper events, dispatch tanod patrol, and manage the PaneLock solar cage network — built for Barangay Cogunan, Nasugbu.</p>
           </div>
-          <h1 class="login-greeting">A secure gateway to<br><span class="login-greeting-accent">barangay safety.</span></h1>
-          <p class="login-hero-desc">Monitor tamper events, dispatch tanod patrol, and manage the PaneLock solar cage network — built for Barangay Cogunan, Nasugbu.</p>
+
+          <!-- 3 Horizontal Feature Cards (Inspo Style) + 3D Pole Showcase -->
+          <div class="login-hero-visual-row">
+            <div class="login-feature-grid">
+              <div class="login-feat-card glow-card">
+                <div class="login-feat-icon"><i class="ph-bold ph-wave-sine"></i></div>
+                <strong>SW-420 Tamper</strong>
+                <span>Vibration Telemetry</span>
+              </div>
+              <div class="login-feat-card glow-card">
+                <div class="login-feat-icon"><i class="ph-bold ph-sim-card"></i></div>
+                <strong>SIM800L SMS</strong>
+                <span>24hr Heartbeat</span>
+              </div>
+              <div class="login-feat-card glow-card">
+                <div class="login-feat-icon"><i class="ph-bold ph-lock-laminated"></i></div>
+                <strong>Pin-in-Torx</strong>
+                <span>Steel Mesh Cage</span>
+              </div>
+            </div>
+
+            <!-- Interactive 3D PaneLock Pole Model -->
+            <div class="login-3d-showcase glow-card">
+              <div id="loginPole3d" class="login-pole-canvas"></div>
+              <div class="login-3d-badge">
+                <span class="login-3d-dot"></span>
+                <span>PaneLock™ 3D Pole Assembly • Drag to inspect</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Feature chips -->
-        <div class="login-feature-chips">
-          <div class="login-feat-chip">
-            <i class="ph-bold ph-wave-sine"></i>
-            <span>SW-420 Tamper</span>
-          </div>
-          <div class="login-feat-chip">
-            <i class="ph-bold ph-sim-card"></i>
-            <span>SIM800L SMS</span>
-          </div>
-          <div class="login-feat-chip">
-            <i class="ph-bold ph-lock-laminated"></i>
-            <span>Pin-in-Torx Cage</span>
-          </div>
-        </div>
+        <!-- RIGHT: Floating Auth Card -->
+        <div class="login-auth-col">
+          <div class="login-card-stack">
+            <div class="login-card-backdrop-tilt"></div>
 
-        <!-- Footer -->
-        <div class="login-hero-footer">
-          <i class="ph-bold ph-map-pin"></i>
-          <span>Brgy. Cogunan, Nasugbu, Batangas • 10-Pole Pilot</span>
-        </div>
-      </div>
-
-      <!-- RIGHT: Auth Form Panel -->
-      <div class="login-form-side">
-        <div class="login-form-inner">
-
-          <!-- Form header -->
-          <div class="login-header-text">
-            <div class="login-form-brand-row">
-              <div class="login-form-brand-icon"><i class="ph-bold ph-shield-check"></i></div>
-              <div>
+            <div class="login-auth-card glow-card">
+              <!-- Centered Top Brand Icon -->
+              <div class="login-card-header-center">
+                <div class="login-card-icon-top">
+                  <i class="ph-bold ph-shield-check"></i>
+                </div>
                 <h3>PaneLock Portal</h3>
                 <p>Secure Tamper-Detection &amp; Tanod Dispatch</p>
               </div>
+
+              <!-- Auth form -->
+              <form id="authForm" onsubmit="handleLoginSubmit(event)">
+                <div class="form-group">
+                  <label for="loginRole"><i class="ph-bold ph-identification-badge"></i> Personnel Role</label>
+                  <select id="loginRole" class="form-select">
+                    <option value="Tanod Duty Officer">Tanod Duty Officer (Barangay Security Desk)</option>
+                    <option value="Engr. Jared Abellera">Engr. Jared Abellera (Maintenance Lead)</option>
+                    <option value="Hon. Barangay Captain">Hon. Barangay Captain (LGU Executive)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <div class="login-pass-label-row">
+                    <label for="loginPasscode"><i class="ph-bold ph-lock-simple"></i> Passcode / PIN</label>
+                  </div>
+                  <div class="login-pass-wrapper">
+                    <input type="password" id="loginPasscode" class="form-input" value="cogunan2026" required placeholder="Enter your passcode">
+                    <button type="button" class="login-eye-btn" onclick="toggleLoginPasscode(this)" tabindex="-1">
+                      <i class="ph-bold ph-eye"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div style="margin-top: 1.4rem;">
+                  <button type="submit" class="btn btn-primary btn-block login-submit-btn glare-btn">
+                    <span>Sign in securely</span>
+                    <i class="ph-bold ph-arrow-right"></i>
+                  </button>
+                </div>
+
+                <!-- Security trust row -->
+                <div class="login-trust-row">
+                  <span class="login-trust-item"><i class="ph-bold ph-lock-simple"></i> Secure Login</span>
+                  <span class="login-trust-item"><i class="ph-bold ph-shield-check"></i> SMS Verified</span>
+                  <span class="login-trust-item"><i class="ph-bold ph-key"></i> Bit-Key Auth</span>
+                </div>
+
+                <!-- Divider -->
+                <div class="login-divider"><span>Quick Demo Access</span></div>
+
+                <div class="roles-grid">
+                  <button type="button" class="btn-role-chip glow-chip"
+                    onclick="quickSelectRole('Tanod Duty Officer', 'Barangay Police & Security')">
+                    <i class="ph-bold ph-shield"></i>
+                    <span>Tanod Officer</span>
+                  </button>
+                  <button type="button" class="btn-role-chip glow-chip"
+                    onclick="quickSelectRole('Engr. Jared Abellera', 'Maintenance Lead')">
+                    <i class="ph-bold ph-wrench"></i>
+                    <span>Maintenance</span>
+                  </button>
+                  <button type="button" class="btn-role-chip glow-chip"
+                    onclick="quickSelectRole('Hon. Barangay Captain', 'Executive LGU Office')">
+                    <i class="ph-bold ph-buildings"></i>
+                    <span>Brgy Captain</span>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
 
-          <!-- Auth form -->
-          <form id="authForm" onsubmit="handleLoginSubmit(event)">
-            <div class="form-group">
-              <label for="loginRole"><i class="ph-bold ph-identification-badge"></i> Personnel Role</label>
-              <select id="loginRole" class="form-select">
-                <option value="Tanod Duty Officer">Tanod Duty Officer (Barangay Security Desk)</option>
-                <option value="Engr. Jared Abellera">Engr. Jared Abellera (Maintenance Lead)</option>
-                <option value="Hon. Barangay Captain">Hon. Barangay Captain (LGU Executive)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <div class="login-pass-label-row">
-                <label for="loginPasscode"><i class="ph-bold ph-lock-simple"></i> Passcode / PIN</label>
-              </div>
-              <div class="login-pass-wrapper">
-                <input type="password" id="loginPasscode" class="form-input" value="cogunan2026" required placeholder="Enter your passcode">
-                <button type="button" class="login-eye-btn" onclick="toggleLoginPasscode(this)" tabindex="-1">
-                  <i class="ph-bold ph-eye"></i>
-                </button>
-              </div>
-            </div>
-
-            <div style="margin-top: 1.5rem;">
-              <button type="submit" class="btn btn-primary btn-block login-submit-btn">
-                <i class="ph-bold ph-sign-in"></i> Sign in securely →
-              </button>
-            </div>
-
-            <!-- Security trust row -->
-            <div class="login-trust-row">
-              <span class="login-trust-item"><i class="ph-bold ph-lock-simple"></i> Secure Login</span>
-              <span class="login-trust-item"><i class="ph-bold ph-shield-check"></i> SMS Verified</span>
-              <span class="login-trust-item"><i class="ph-bold ph-key"></i> Bit-Key Auth</span>
-            </div>
-
-            <!-- Divider -->
-            <div class="login-divider"><span>Quick Demo Access</span></div>
-
-            <div class="roles-grid">
-              <button type="button" class="btn-role-chip"
-                onclick="quickSelectRole('Tanod Duty Officer', 'Barangay Police & Security')">
-                <i class="ph-bold ph-shield"></i>
-                <span>Tanod Officer</span>
-              </button>
-              <button type="button" class="btn-role-chip"
-                onclick="quickSelectRole('Engr. Jared Abellera', 'Maintenance Lead')">
-                <i class="ph-bold ph-wrench"></i>
-                <span>Maintenance</span>
-              </button>
-              <button type="button" class="btn-role-chip"
-                onclick="quickSelectRole('Hon. Barangay Captain', 'Executive LGU Office')">
-                <i class="ph-bold ph-buildings"></i>
-                <span>Brgy Captain</span>
-              </button>
-            </div>
-          </form>
-
-          <!-- Footer note -->
-          <p class="login-footer-note">By signing in, you agree to Barangay Cogunan's Security &amp; Data Policy.</p>
-          <p class="login-footer-brand">Powered by <strong>Team Hot Wheels</strong> • Barangay Cogunan 2026</p>
+          <p class="login-footer-note">By signing in, you agree to Barangay Cogunan's <span>Security &amp; Data Policy</span>.</p>
         </div>
       </div>
 
+      <!-- Bottom Bar -->
+      <footer class="login-bottombar">
+        <span>© 2026 PaneLock™ • Barangay Cogunan, Nasugbu, Batangas • 10-Pole Pilot</span>
+        <span>Powered by <strong>Team Hot Wheels</strong></span>
+      </footer>
     </div>
   </div>
 
