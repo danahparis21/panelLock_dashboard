@@ -1,322 +1,101 @@
 /**
- * PaneLock™ - Barangay Solar Streetlight Tamper Deterrent & Telemetry System
- * JavaScript Engine: 3D Twin, Telemetry Simulation, Alert Triage & Maintenance Matching
- * Designed by Team Hot Wheels for Barangay Cogunan, Nasugbu, Batangas
+ * PaneLock - Barangay Solar Streetlight Panel Theft Deterrent
+ * Dashboard engine: 3D site view, tamper alerts and maintenance-log matching
+ * Scope (per Project Proposal): locked steel housing, SW-420 tamper/vibration sensor,
+ * SIM800L SMS alert to the barangay maintenance office, and the maintenance-log procedure.
  */
 
 // ==========================================
 // 1. DATA STATE: 10 SOLAR STREETLIGHTS
 // ==========================================
+// status: 'ok' (secure) | 'alert' (unlogged access, SMS sent) | 'maint' (logged maintenance work)
 const POLES = [
-  {
-    id: 1,
-    code: "POLE-01",
-    name: "Barangay Hall Gate Outpost",
-    loc: "Km 103 + 200, Front of Cogunan Barangay Hall & Outpost",
-    status: "ok", // 'ok' | 'l1' | 'l2' | 'priority' | 'maint'
-    batteryV: 12.9,
-    batteryPct: 96,
-    vibration: 0.02,
-    gsmDbm: -68,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "Just now",
-    lampHours: 10.0,
-    checkDaysAgo: 12
-  },
-  {
-    id: 2,
-    code: "POLE-02",
-    name: "Rural Health Center",
-    loc: "Km 103 + 320, Beside Barangay Health Station & Birthing Clinic",
-    status: "maint",
-    batteryV: 12.7,
-    batteryPct: 91,
-    vibration: 0.12,
-    gsmDbm: -72,
-    screws: "Access Panel Open (Permitted Work)",
-    lastPing: "1 min ago",
-    lampHours: 9.8,
-    checkDaysAgo: 40
-  },
-  {
-    id: 3,
-    code: "POLE-03",
-    name: "Purok 1 Junction",
-    loc: "Km 103 + 440, Purok 1 Tricycle Terminal & Store Junction",
-    status: "ok",
-    batteryV: 12.8,
-    batteryPct: 94,
-    vibration: 0.01,
-    gsmDbm: -70,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "2 mins ago",
-    lampHours: 9.9,
-    checkDaysAgo: 75
-  },
-  {
-    id: 4,
-    code: "POLE-04",
-    name: "Elementary School Curve",
-    loc: "Km 103 + 580, Front of Cogunan Elementary School Fence",
-    status: "ok",
-    batteryV: 12.6,
-    batteryPct: 88,
-    vibration: 0.03,
-    gsmDbm: -75,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "Just now",
-    lampHours: 10.0,
-    checkDaysAgo: 20
-  },
-  {
-    id: 5,
-    code: "POLE-05",
-    name: "Daycare & Community Chapel",
-    loc: "Km 103 + 700, Cogunan Chapel & Barangay Daycare Center",
-    status: "ok",
-    batteryV: 13.0,
-    batteryPct: 98,
-    vibration: 0.01,
-    gsmDbm: -65,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "3 mins ago",
-    lampHours: 9.6,
-    checkDaysAgo: 95
-  },
-  {
-    id: 6,
-    code: "POLE-06",
-    name: "Irrigation Canal Bridge",
-    loc: "Km 103 + 820, Cogunan River Irrigation Footbridge",
-    status: "ok",
-    batteryV: 12.7,
-    batteryPct: 92,
-    vibration: 0.04,
-    gsmDbm: -78,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "Just now",
-    lampHours: 9.9,
-    checkDaysAgo: 33
-  },
-  {
-    id: 7,
-    code: "POLE-07",
-    name: "Sitio Ilaya Crossroads",
-    loc: "Km 103 + 950, Feeder Road entering Agricultural Sitio Ilaya",
-    status: "ok",
-    batteryV: 12.8,
-    batteryPct: 93,
-    vibration: 0.02,
-    gsmDbm: -74,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "4 mins ago",
-    lampHours: 8.7,
-    checkDaysAgo: 58
-  },
-  {
-    id: 8,
-    code: "POLE-08",
-    name: "Covered Basketball Court",
-    loc: "Km 104 + 080, Cogunan Multi-Purpose Covered Court",
-    status: "ok",
-    batteryV: 12.9,
-    batteryPct: 95,
-    vibration: 0.02,
-    gsmDbm: -69,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "Just now",
-    lampHours: 10.0,
-    checkDaysAgo: 8
-  },
-  {
-    id: 9,
-    code: "POLE-09",
-    name: "Sitio Ibaba Mango Grove",
-    loc: "Km 104 + 200, Dark Road Stretch near Mango Plantation",
-    status: "ok",
-    batteryV: 12.6,
-    batteryPct: 89,
-    vibration: 0.02,
-    gsmDbm: -82,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "1 min ago",
-    lampHours: 9.8,
-    checkDaysAgo: 66
-  },
-  {
-    id: 10,
-    code: "POLE-10",
-    name: "Municipal Boundary Arch",
-    loc: "Km 104 + 350, Nasugbu-Cogunan Barangay Boundary Arch",
-    status: "ok",
-    batteryV: 12.8,
-    batteryPct: 94,
-    vibration: 0.01,
-    gsmDbm: -71,
-    screws: "All 12 Pin-in-Torx Secured",
-    lastPing: "Just now",
-    lampHours: 9.9,
-    checkDaysAgo: 101
-  }
+  { id: 1, code: "POLE-01", name: "Barangay Hall Gate Outpost", loc: "Km 103 + 200, Front of Cogunan Barangay Hall & Outpost", status: "ok", triggered: false },
+  { id: 2, code: "POLE-02", name: "Rural Health Center", loc: "Km 103 + 320, Beside Barangay Health Station & Birthing Clinic", status: "maint", triggered: true },
+  { id: 3, code: "POLE-03", name: "Purok 1 Junction", loc: "Km 103 + 440, Purok 1 Tricycle Terminal & Store Junction", status: "ok", triggered: false },
+  { id: 4, code: "POLE-04", name: "Elementary School Curve", loc: "Km 103 + 580, Front of Cogunan Elementary School Fence", status: "ok", triggered: false },
+  { id: 5, code: "POLE-05", name: "Daycare & Community Chapel", loc: "Km 103 + 700, Cogunan Chapel & Barangay Daycare Center", status: "ok", triggered: false },
+  { id: 6, code: "POLE-06", name: "Irrigation Canal Bridge", loc: "Km 103 + 820, Cogunan River Irrigation Footbridge", status: "ok", triggered: false },
+  { id: 7, code: "POLE-07", name: "Sitio Ilaya Crossroads", loc: "Km 103 + 950, Feeder Road entering Agricultural Sitio Ilaya", status: "ok", triggered: false },
+  { id: 8, code: "POLE-08", name: "Covered Basketball Court", loc: "Km 104 + 080, Cogunan Multi-Purpose Covered Court", status: "ok", triggered: false },
+  { id: 9, code: "POLE-09", name: "Sitio Ibaba Mango Grove", loc: "Km 104 + 200, Dark Road Stretch near Mango Plantation", status: "ok", triggered: false },
+  { id: 10, code: "POLE-10", name: "Municipal Boundary Arch", loc: "Km 104 + 350, Nasugbu-Cogunan Barangay Boundary Arch", status: "ok", triggered: false }
 ];
 
-// Active Pre-Registered Maintenance Work Orders
+// Maintenance log entries (pre-registered work)
 let MAINTENANCE_ORDERS = [
   {
     id: "WO-2026-081",
     poleId: 2,
     poleCode: "POLE-02",
-    technician: "Engr. Jared Jeffrey Abellera",
-    task: "Quarterly Solar Panel Cleaning & Dust Wipe",
-    bitId: "Bit #1 (Jared Abellera)",
+    technician: "Jared Jeffrey Abellera",
+    task: "Solar Panel Cleaning",
     validUntil: "Today, 22:00 PHT",
     active: true,
     loggedAt: "18:30 PHT"
   }
 ];
 
-// Incident & Tamper Alert Queue
+// Alert queue: type 'alert' = unlogged access (SMS sent), 'logged' = access matched a log entry (no alarm)
 let ALERT_QUEUE = [
   {
     id: "ALT-1001",
     poleId: 2,
     poleCode: "POLE-02",
-    level: 1,
-    title: "Quarterly Maintenance Sensor Trip",
-    desc: "Cage access panel opened for panel wiping.",
+    type: "logged",
+    title: "Housing Access Matched Log",
+    desc: "Sensor tripped while panel cleaning was logged. No alarm sent.",
     timestamp: "18:35 PHT",
     isAuthorized: true,
-    smsSent: "SMS to Maintenance Office (+63 917 555 1234)",
-    status: "Resolved (Logged Work)"
+    smsSent: "No SMS (logged work)",
+    status: "Logged"
   }
 ];
 
-// Live Activity Feed Items (Inspired by Inspo 1)
+// Live activity feed (newest first)
 let ACTIVITY_STREAM = [
   {
     id: 1,
     dotColor: "purple",
-    title: "Unit 02: Authorized Work in Progress",
-    desc: "Engr. Jared Abellera started solar panel dust wiping.",
-    time: "18:30 PHT"
+    title: "Unit 02: Sensor Trip Matched Log",
+    desc: "Housing access matched the active log entry. No alarm sent.",
+    time: "18:35 PHT"
   },
   {
     id: 2,
-    dotColor: "blue",
-    title: "SIM800L 24hr Daily Status SMS",
-    desc: "All 10 streetlights transmitted daily healthy status ping.",
-    time: "18:00 PHT"
-  },
-  {
-    id: 3,
-    dotColor: "blue",
-    title: "Dusk Sensor Transition",
-    desc: "Charge controllers switched LED fixtures to dusk standby.",
-    time: "17:45 PHT"
+    dotColor: "purple",
+    title: "Unit 02: Logged Work in Progress",
+    desc: "Jared Jeffrey Abellera started solar panel cleaning.",
+    time: "18:30 PHT"
   }
 ];
 
 // App State
 let selectedPoleId = 1;
-let soundEnabled = true;
-let audioCtx = null;
 let currentTab = "overview";
 let sessionUser = {
-  name: "Tanod Duty Officer",
-  role: "Barangay Police & Security"
+  name: "Maintenance Staff",
+  role: "Barangay Maintenance Office"
+};
+
+const $ = (id) => document.getElementById(id);
+const hasActiveLog = (poleId) => MAINTENANCE_ORDERS.some(o => o.poleId === poleId && o.active);
+const pillClassFor = (status) => status === 'alert' ? 'priority' : status;
+const nowPHT = () => {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')} PHT`;
 };
 
 // ==========================================
-// 2. AUDIO SIREN SYNTHESIZER (WEB AUDIO API)
-// ==========================================
-function initAudio() {
-  if (!audioCtx) {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (AudioContext) audioCtx = new AudioContext();
-  }
-}
-
-function playToneAlert(level) {
-  if (!soundEnabled) return;
-  try {
-    initAudio();
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    if (level === 1) {
-      // Gentle double chirp for Level 1
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(800, now);
-      osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    } else if (level === 2) {
-      // Rapid warning beep
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(650, now);
-      osc.frequency.setValueAtTime(850, now + 0.15);
-      osc.frequency.setValueAtTime(650, now + 0.3);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-      osc.start(now);
-      osc.stop(now + 0.45);
-    } else if (level === 3) {
-      // Urgent police siren for Priority Infiltration / Theft
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(900, now);
-      osc.frequency.linearRampToValueAtTime(450, now + 0.35);
-      osc.frequency.linearRampToValueAtTime(900, now + 0.7);
-      gain.gain.setValueAtTime(0.45, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
-      osc.start(now);
-      osc.stop(now + 0.75);
-    }
-  } catch (e) {
-    console.warn("Audio alert failed:", e);
-  }
-}
-
-function toggleAudioSiren() {
-  soundEnabled = !soundEnabled;
-  const icon = document.getElementById("soundIcon");
-  if (soundEnabled) {
-    icon.className = "ph-bold ph-speaker-high";
-    showToast("Alert siren audio activated", "success");
-    playToneAlert(1);
-  } else {
-    icon.className = "ph-bold ph-speaker-slash";
-    showToast("Alert siren audio muted", "warn");
-  }
-}
-
-// ==========================================
-// 3. AUTHENTICATION & LOGIN LOGIC
+// 2. ACCESS (DEMO ENTRY)
 // ==========================================
 function handleLoginSubmit(e) {
   e.preventDefault();
-  const roleSelect = document.getElementById("loginRole").value;
-  let roleTitle = "Barangay Security Desk";
-  if (roleSelect.includes("Jared")) roleTitle = "Maintenance Lead";
-  if (roleSelect.includes("Captain")) roleTitle = "Executive LGU Office";
-
-  doLogin(roleSelect, roleTitle);
-}
-
-function quickSelectRole(name, roleTitle) {
-  doLogin(name, roleTitle);
+  doLogin("Maintenance Staff", "Barangay Maintenance Office");
 }
 
 function toggleLoginPasscode(btn) {
-  const input = document.getElementById("loginPasscode");
+  const input = $("loginPasscode");
   const icon = btn.querySelector("i");
   if (!input) return;
   if (input.type === "password") {
@@ -332,37 +111,33 @@ function doLogin(name, roleTitle) {
   sessionUser.name = name;
   sessionUser.role = roleTitle;
 
-  const uName = document.getElementById("navUserName");
+  const uName = $("navUserName");
   if (uName) uName.textContent = name;
-  const uRole = document.getElementById("navUserRole");
+  const uRole = $("navUserRole");
   if (uRole) uRole.textContent = roleTitle;
 
-  // Set avatar initials
   const initials = name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  const av1 = document.getElementById("avatarInitials");
-  const av2 = document.getElementById("headerAvatarCircle");
-  if (av1) av1.textContent = initials || "TO";
-  if (av2) av2.textContent = initials || "TO";
+  const av1 = $("avatarInitials");
+  const av2 = $("headerAvatarCircle");
+  if (av1) av1.textContent = initials || "MS";
+  if (av2) av2.textContent = initials || "MS";
 
-  // Hide login overlay, show app shell
-  const overlay = document.getElementById("loginOverlay");
+  const overlay = $("loginOverlay");
   if (overlay) {
     overlay.classList.add("hidden");
     overlay.style.display = "none";
   }
-  const shell = document.getElementById("appShell");
+  const shell = $("appShell");
   if (shell) shell.style.display = "flex";
 
-  initAudio();
-  showToast(`Welcome, ${name}! Logged into Cogunan Solar Console.`, "success");
+  showToast("Welcome! Logged into the Cogunan PaneLock dashboard.", "success");
 
-  // Initialize UI & 3D scene
   initThreeJsScene();
   renderAll();
 }
 
 function logoutSession() {
-  const overlay = document.getElementById("loginOverlay");
+  const overlay = $("loginOverlay");
   if (overlay) {
     overlay.classList.remove("hidden");
     overlay.style.display = "flex";
@@ -371,135 +146,120 @@ function logoutSession() {
 }
 
 // ==========================================
-// 4. RENDERING & UI SYNC
+// 3. RENDERING & UI SYNC
 // ==========================================
 function renderAll() {
   renderFloatingCard();
   renderFleetPerformance();
   renderTelemetryWaveform();
   renderActivityStream();
-  renderFleetGrid();
   renderAlertTable();
   renderMaintenanceTable();
+  renderLogCard();
   populateDropdowns();
   updateCriticalBanner();
 }
 
-// Updates floating glassmorphic card over the 3D viewport
+// Floating unit card over the 3D viewport + the status cards below it
 function renderFloatingCard() {
   const p = POLES.find(x => x.id === selectedPoleId) || POLES[0];
   if (!p) return;
 
-  const floatPoleId = document.getElementById("floatPoleId");
+  const floatPoleId = $("floatPoleId");
   if (floatPoleId) floatPoleId.textContent = `Unit ${String(p.id).padStart(2, '0')}`;
 
-  const floatPoleLoc = document.getElementById("floatPoleLoc");
+  const floatPoleLoc = $("floatPoleLoc");
   if (floatPoleLoc) floatPoleLoc.textContent = p.name;
 
-  const floatBattery = document.getElementById("floatBattery");
-  if (floatBattery) floatBattery.textContent = `${p.batteryV}V (${p.batteryPct}%)`;
-
-  const floatCageStatus = document.getElementById("floatCageStatus");
+  // Housing
+  const floatCageStatus = $("floatCageStatus");
   if (floatCageStatus) {
-    if (p.status === 'priority') {
+    if (p.status === 'alert') {
       floatCageStatus.style.color = "var(--status-priority)";
-      floatCageStatus.textContent = "BREACHED / CUT";
-    } else if (p.status === 'l2') {
-      floatCageStatus.style.color = "var(--status-level-2)";
-      floatCageStatus.textContent = "TAMPER MOVEMENT";
+      floatCageStatus.textContent = "Accessed (No Log)";
     } else if (p.status === 'maint') {
       floatCageStatus.style.color = "var(--brand-primary)";
-      floatCageStatus.textContent = "Permitted Service";
+      floatCageStatus.textContent = "Logged Access";
     } else {
       floatCageStatus.style.color = "var(--status-ok)";
-      floatCageStatus.textContent = "Tamper-Proof Locked";
+      floatCageStatus.textContent = "Locked";
     }
   }
 
-  const floatVib = document.getElementById("floatVibration");
-  if (floatVib) floatVib.textContent = `${p.vibration.toFixed(2)} g`;
+  // SW-420 sensor state
+  const floatVib = $("floatVibration");
+  if (floatVib) floatVib.textContent = p.triggered ? "Triggered" : "Idle";
 
-  const floatGsm = document.getElementById("floatGsm");
-  if (floatGsm) floatGsm.textContent = `${p.gsmDbm} dBm`;
+  // SMS module (an SMS is sent only for unlogged access)
+  const floatGsm = $("floatGsm");
+  if (floatGsm) floatGsm.textContent = p.status === 'alert' ? "SMS Sent" : "Ready";
 
-  const floatScrews = document.getElementById("floatScrews");
-  if (floatScrews) floatScrews.textContent = p.status === 'priority' ? 'BREACHED / REMOVED' : p.status === 'l2' ? '8/12 Torx Tampered' : '12/12 Torx Locked';
+  // Maintenance log
+  const floatLog = $("floatScrews");
+  if (floatLog) {
+    floatLog.textContent = hasActiveLog(p.id) ? "Active Entry" : (p.status === 'alert' ? "No Matching Entry" : "No Active Entry");
+  }
 
-  const restoreText = document.getElementById("restoreUnitText");
+  const restoreText = $("restoreUnitText");
   if (restoreText) restoreText.textContent = `Show Unit ${String(p.id).padStart(2, '0')} Details`;
 
-  const pill = document.getElementById("floatStatusPill");
+  const pill = $("floatStatusPill");
   if (pill) {
-    pill.className = `status-pill ${p.status}`;
+    pill.className = `status-pill ${pillClassFor(p.status)}`;
     if (p.status === 'ok') pill.textContent = "● SECURE";
-    else if (p.status === 'l1') pill.textContent = "▲ VIBRATION (L1)";
-    else if (p.status === 'l2') pill.textContent = "▲ CAGE BREACH (L2)";
-    else if (p.status === 'priority') pill.textContent = "● PRIORITY: THEFT";
+    else if (p.status === 'alert') pill.textContent = "● TAMPER ALERT";
     else if (p.status === 'maint') pill.textContent = "● WORK IN PROGRESS";
   }
 
-  // Update telemetry Card 3: Cage Fasteners & Mesh Status
-  const teleFastVal = document.getElementById("teleFastenersVal");
-  const teleFastFill = document.getElementById("teleFastenersFill");
-  if (teleFastVal) {
-    if (p.status === 'priority') {
-      teleFastVal.innerHTML = `0 / 12 <span class="tele-val-unit">Compromised</span>`;
-      if (teleFastFill) {
-        teleFastFill.style.width = "0%";
-        teleFastFill.style.background = "var(--status-priority)";
-      }
-    } else if (p.status === 'l2') {
-      teleFastVal.innerHTML = `8 / 12 <span class="tele-val-unit">Tampered</span>`;
-      if (teleFastFill) {
-        teleFastFill.style.width = "65%";
-        teleFastFill.style.background = "var(--status-level-2)";
-      }
+  // Status card: Locked Steel Housing
+  const hVal = $("teleHousingVal");
+  const hSub = $("teleHousingSub");
+  const hFill = $("teleHousingFill");
+  if (hVal) {
+    if (p.status === 'alert') {
+      hVal.innerHTML = `Accessed <span class="tele-val-unit">No Log Entry</span>`;
+      if (hSub) hSub.textContent = "Unlogged access detected";
+      if (hFill) { hFill.style.width = "0%"; hFill.style.background = "var(--status-priority)"; }
+    } else if (p.status === 'maint') {
+      hVal.innerHTML = `Opened <span class="tele-val-unit">Logged Work</span>`;
+      if (hSub) hSub.textContent = "Access matches the maintenance log";
+      if (hFill) { hFill.style.width = "100%"; hFill.style.background = "var(--status-maint)"; }
     } else {
-      teleFastVal.innerHTML = `12 / 12 <span class="tele-val-unit">Torx Locked</span>`;
-      if (teleFastFill) {
-        teleFastFill.style.width = "100%";
-        teleFastFill.style.background = "var(--brand-primary)";
-      }
+      hVal.innerHTML = `Locked <span class="tele-val-unit">Steel Housing</span>`;
+      if (hSub) hSub.textContent = "Hasp & padlock secured";
+      if (hFill) { hFill.style.width = "100%"; hFill.style.background = "var(--brand-primary)"; }
     }
   }
 
-  // Update telemetry Card 1: SW-420 Vibration
-  const teleVibVal = document.getElementById("teleVibVal");
-  if (teleVibVal) teleVibVal.innerHTML = `${p.vibration.toFixed(2)} <span class="tele-val-unit">g</span>`;
-  const teleVibBadge = document.getElementById("teleVibBadge");
+  // Status card: SW-420 sensor
+  const teleVibVal = $("teleVibVal");
+  if (teleVibVal) teleVibVal.innerHTML = `${p.triggered ? "Triggered" : "Idle"} <span class="tele-val-unit">SW-420</span>`;
+  const teleVibBadge = $("teleVibBadge");
   if (teleVibBadge) {
-    if (p.vibration > 0.5) {
+    if (p.status === 'alert') {
       teleVibBadge.className = "tele-badge";
       teleVibBadge.style.background = "var(--status-priority-soft)";
       teleVibBadge.style.color = "var(--status-priority)";
-      teleVibBadge.textContent = "● CRITICAL VIBRATION";
-    } else if (p.vibration > 0.08) {
+      teleVibBadge.textContent = "● TAMPER DETECTED";
+    } else if (p.triggered) {
       teleVibBadge.className = "tele-badge";
-      teleVibBadge.style.background = "var(--status-level-1-soft)";
-      teleVibBadge.style.color = "var(--status-level-1)";
-      teleVibBadge.textContent = "● VIBRATION ACTIVE";
+      teleVibBadge.style.background = "var(--status-maint-soft)";
+      teleVibBadge.style.color = "var(--status-maint)";
+      teleVibBadge.textContent = "● LOGGED ACCESS";
     } else {
       teleVibBadge.className = "tele-badge optimal";
       teleVibBadge.style.background = "";
       teleVibBadge.style.color = "";
-      teleVibBadge.textContent = "● Calm / Normal";
+      teleVibBadge.textContent = "● Normal";
     }
   }
-
-  // Gracefully guard deprecated simulated battery telemetry if still queried
-  const teleBatVal = document.getElementById("teleBatteryVal");
-  if (teleBatVal) teleBatVal.innerHTML = `${p.batteryV} <span class="tele-val-unit">V / LiFePO4</span>`;
-  const teleBatSub = document.getElementById("teleBatterySub");
-  if (teleBatSub) teleBatSub.textContent = `${p.batteryPct}% Capacity • 32 Hrs Remaining`;
-  const teleBatFill = document.getElementById("teleBatteryFill");
-  if (teleBatFill) teleBatFill.style.width = `${p.batteryPct}%`;
 }
 
 // Toggle or hide/show floating unit 3D card
 function toggleFloatingUnitCard(forceState) {
-  const card = document.getElementById("floatingUnitCard");
-  const restoreBtn = document.getElementById("btnFloatingUnitRestore");
-  const icon = document.getElementById("toggleCardIcon");
+  const card = $("floatingUnitCard");
+  const restoreBtn = $("btnFloatingUnitRestore");
+  const icon = $("toggleCardIcon");
   if (!card) return;
 
   const shouldShow = (typeof forceState === "boolean")
@@ -517,50 +277,47 @@ function toggleFloatingUnitCard(forceState) {
   }
 }
 
-// Updates Fleet Performance stacked bar & legend (Inspired by Inspo 1)
+// Fleet Performance stacked bar & legend
 function renderFleetPerformance() {
   const total = POLES.length;
   const okCnt = POLES.filter(p => p.status === 'ok').length;
-  const l1Cnt = POLES.filter(p => p.status === 'l1').length;
-  const l2Cnt = POLES.filter(p => p.status === 'l2').length;
-  const priorityCnt = POLES.filter(p => p.status === 'priority').length;
+  const alertCnt = POLES.filter(p => p.status === 'alert').length;
   const maintCnt = POLES.filter(p => p.status === 'maint').length;
 
-  document.getElementById("kpiBigTotal").textContent = total;
-  document.getElementById("cntOk").textContent = okCnt;
-  document.getElementById("cntL1").textContent = l1Cnt;
-  document.getElementById("cntPriority").textContent = l2Cnt + priorityCnt;
-  document.getElementById("cntMaint").textContent = maintCnt;
+  $("kpiBigTotal").textContent = total;
+  $("cntOk").textContent = okCnt;
+  $("cntPriority").textContent = alertCnt;
+  $("cntMaint").textContent = maintCnt;
 
-  document.getElementById("segOk").style.width = `${(okCnt / total) * 100}%`;
-  document.getElementById("segL1").style.width = `${(l1Cnt / total) * 100}%`;
-  document.getElementById("segL2").style.width = `${(l2Cnt / total) * 100}%`;
-  document.getElementById("segPriority").style.width = `${(priorityCnt / total) * 100}%`;
-  document.getElementById("segMaint").style.width = `${(maintCnt / total) * 100}%`;
+  $("segOk").style.width = `${(okCnt / total) * 100}%`;
+  $("segPriority").style.width = `${(alertCnt / total) * 100}%`;
+  $("segMaint").style.width = `${(maintCnt / total) * 100}%`;
 
-  // Rail badge count & top header tab badge
-  const activeBreaches = l1Cnt + l2Cnt + priorityCnt;
-  const badge = document.getElementById("railAlertCount");
-  const topBadge = document.getElementById("topAlertDot");
+  const badge = $("railAlertCount");
+  const topBadge = $("topAlertDot");
+  const mobileBadge = $("mobileBadgeAlerts");
 
-  if (activeBreaches > 0) {
-    if (badge) { badge.textContent = activeBreaches; badge.classList.remove("hidden"); }
-    if (topBadge) { topBadge.textContent = activeBreaches; topBadge.classList.remove("hidden"); }
+  if (alertCnt > 0) {
+    if (badge) { badge.textContent = alertCnt; badge.classList.remove("hidden"); }
+    if (topBadge) { topBadge.textContent = alertCnt; topBadge.classList.remove("hidden"); }
+    if (mobileBadge) { mobileBadge.textContent = alertCnt; mobileBadge.style.display = ""; }
   } else {
     if (badge) badge.classList.add("hidden");
     if (topBadge) topBadge.classList.add("hidden");
+    if (mobileBadge) mobileBadge.style.display = "none";
   }
 }
 
-// Generates dynamic SVG oscillator waveform for Card 4
+// Sensor activity bars (SW-420 gives a trip signal only, so this shows idle vs. triggered)
 function renderTelemetryWaveform() {
   const p = POLES.find(x => x.id === selectedPoleId) || POLES[0];
-  const svg = document.getElementById("teleVibSvg");
+  const svg = $("teleVibSvg");
+  if (!svg) return;
   svg.innerHTML = "";
 
   const barCount = 28;
-  const baseAmp = p.vibration > 0.4 ? 18 : p.vibration > 0.08 ? 10 : 3;
-  const color = p.status === 'priority' ? '#ef4444' : p.status === 'l2' ? '#f97316' : p.status === 'l1' ? '#f59e0b' : '#3b82f6';
+  const baseAmp = p.triggered ? 14 : 3;
+  const color = p.status === 'alert' ? '#ef4444' : '#3b82f6';
 
   let rects = "";
   for (let i = 0; i < barCount; i++) {
@@ -572,9 +329,17 @@ function renderTelemetryWaveform() {
   svg.innerHTML = rects;
 }
 
-// Renders the live activity stream on the right
+// Maintenance-log status card
+function renderLogCard() {
+  const active = MAINTENANCE_ORDERS.filter(o => o.active).length;
+  const val = $("teleLogVal");
+  if (val) val.innerHTML = `${active} Active <span class="tele-val-unit">Log Entries</span>`;
+}
+
+// Live activity stream
 function renderActivityStream() {
-  const list = document.getElementById("activityStreamList");
+  const list = $("activityStreamList");
+  if (!list) return;
   list.innerHTML = "";
 
   ACTIVITY_STREAM.slice(0, 5).forEach(item => {
@@ -592,141 +357,9 @@ function renderActivityStream() {
   });
 }
 
-// Fleet Grid Tab
-function renderFleetGrid(filter = 'all') {
-  const container = document.getElementById("fleetGridContainer");
-  if (!container) return;
-  container.innerHTML = "";
-
-  const filtered = POLES.filter(p => {
-    if (filter === 'alert') return p.status === 'l1' || p.status === 'l2' || p.status === 'priority';
-    if (filter === 'maint') return p.status === 'maint';
-    return true;
-  });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div style="grid-column: 1/-1; text-align:center; padding: 4rem 1rem; color:var(--ink-muted);">
-        <i class="ph-bold ph-check-circle" style="font-size:2.5rem; color:var(--status-normal);"></i>
-        <p style="margin-top:0.5rem; font-weight:600;">No streetlight poles matching this filter.</p>
-      </div>
-    `;
-    return;
-  }
-
-  filtered.forEach(p => {
-    const card = document.createElement("div");
-    let borderClass = "";
-    if (p.status === 'l1' || p.status === 'l2') borderClass = "border-warn";
-    if (p.status === 'priority') borderClass = "border-breach";
-
-    card.className = `pole-card-refined ${borderClass}`;
-    card.onclick = (e) => {
-      if (e.target.closest("button")) return;
-      selectPole(p.id);
-      switchMainTab('overview');
-    };
-
-    let pillClass = p.status;
-    let pillText = "● SECURE";
-    let trackFillColor = "var(--status-normal)";
-    let trackWidth = "100%";
-
-    if (p.status === 'l1') {
-      pillText = "▲ LEVEL 1: VIBRATION";
-      trackFillColor = "var(--status-level-1)";
-      trackWidth = "70%";
-    } else if (p.status === 'l2') {
-      pillText = "▲ LEVEL 2: BREACH";
-      trackFillColor = "var(--status-level-2)";
-      trackWidth = "40%";
-    } else if (p.status === 'priority') {
-      pillText = "● PRIORITY: THEFT";
-      trackFillColor = "var(--status-priority)";
-      trackWidth = "10%";
-    } else if (p.status === 'maint') {
-      pillText = "● IN MAINTENANCE";
-      trackFillColor = "var(--status-maint)";
-      trackWidth = "100%";
-    }
-
-    card.innerHTML = `
-      <div>
-        <div class="card-top-row">
-          <div class="pole-title-group">
-            <i class="ph-bold ph-sun-dim"></i>
-            <h4>${p.code}</h4>
-          </div>
-          <span class="status-pill ${pillClass}">${pillText}</span>
-        </div>
-
-        <div class="pole-road-loc">
-          <i class="ph ph-map-pin"></i>
-          <span>${p.loc}</span>
-        </div>
-
-        <div class="cage-integrity-bar">
-          <div class="cage-bar-labels">
-            <span>Cage Physical Integrity:</span>
-            <strong>${p.screws}</strong>
-          </div>
-          <div class="track-outer">
-            <div class="track-inner" style="width:${trackWidth}; background:${trackFillColor};"></div>
-          </div>
-        </div>
-
-        <div class="card-metrics-grid">
-          <div class="metric-cell">
-            <span>SW-420 Sensor</span>
-            <strong>${p.vibration.toFixed(2)} g</strong>
-          </div>
-          <div class="metric-cell">
-            <span>SIM800L Signal</span>
-            <strong>${p.gsmDbm} dBm</strong>
-          </div>
-          <div class="metric-cell">
-            <span>Solar Battery</span>
-            <strong>${p.batteryV}V (${p.batteryPct}%)</strong>
-          </div>
-          <div class="metric-cell">
-            <span>Quarterly Check</span>
-            <strong>${p.checkDaysAgo} Days Ago</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-footer-actions">
-        <span class="card-ping-time"><i class="ph ph-clock"></i> ${p.lastPing}</span>
-        <div class="card-sim-btns">
-          <button class="btn-card-sim" title="Simulate Level 1 (Vibration)" onclick="triggerPoleSimAction(${p.id}, 1)">
-            <i class="ph-bold ph-wave-sine"></i>
-          </button>
-          <button class="btn-card-sim" title="Simulate Level 2 (Breach)" onclick="triggerPoleSimAction(${p.id}, 2)">
-            <i class="ph-bold ph-warning"></i>
-          </button>
-          <button class="btn-card-sim" title="Simulate Priority Alert" onclick="triggerPoleSimAction(${p.id}, 3)">
-            <i class="ph-bold ph-warning-octagon"></i>
-          </button>
-          <button class="btn-card-sim" title="Reset to Secure" onclick="resetPoleAction(${p.id})">
-            <i class="ph-bold ph-arrows-clockwise"></i>
-          </button>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(card);
-  });
-}
-
-function filterFleetGrid(filter, btn) {
-  document.querySelectorAll(".filter-tab-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderFleetGrid(filter);
-}
-
 // Alerts & Incident Center Table
 function renderAlertTable() {
-  const tbody = document.getElementById("alertTableBody");
+  const tbody = $("alertTableBody");
   tbody.innerHTML = "";
 
   if (ALERT_QUEUE.length === 0) {
@@ -734,7 +367,7 @@ function renderAlertTable() {
       <tr>
         <td colspan="8" style="text-align:center; padding: 3rem 1rem; color:var(--ink-muted);">
           <i class="ph-bold ph-shield-check" style="font-size:2rem; color:var(--status-normal);"></i>
-          <p style="margin-top:0.4rem; font-weight:600;">No active breaches. All 10 PaneLock cages secure.</p>
+          <p style="margin-top:0.4rem; font-weight:600;">No alerts. All 10 PaneLock housings secure.</p>
         </td>
       </tr>
     `;
@@ -744,16 +377,16 @@ function renderAlertTable() {
   ALERT_QUEUE.forEach(alert => {
     const tr = document.createElement("tr");
 
-    let sevPill = `<span class="status-pill l1">LEVEL 1</span>`;
-    if (alert.level === 2) sevPill = `<span class="status-pill l2">LEVEL 2</span>`;
-    if (alert.level === 3) sevPill = `<span class="status-pill priority">PRIORITY</span>`;
+    const typePill = alert.type === 'alert'
+      ? `<span class="status-pill priority">TAMPER ALERT</span>`
+      : `<span class="status-pill maint">LOGGED ACCESS</span>`;
 
     const pole = POLES.find(p => p.id === alert.poleId);
     const loc = pole ? pole.name : "Barangay Cogunan Road";
 
     const authPill = alert.isAuthorized
       ? `<span class="status-pill ok"><i class="ph-bold ph-check"></i> Authorized (Logged)</span>`
-      : `<span class="status-pill priority"><i class="ph-bold ph-warning"></i> UNREGISTERED TAMPER</span>`;
+      : `<span class="status-pill priority"><i class="ph-bold ph-warning"></i> UNLOGGED ACCESS</span>`;
 
     let actionBtn = "";
     if (alert.status === 'Resolved') {
@@ -765,15 +398,19 @@ function renderAlertTable() {
           </button>
         </div>
       `;
+    } else if (alert.isAuthorized) {
+      actionBtn = `
+        <div style="display:inline-flex; align-items:center; gap:0.45rem;">
+          <span class="status-pill ok" style="padding:0.25rem 0.65rem;"><i class="ph-bold ph-check-circle"></i> Logged: No Action</span>
+          <button class="btn btn-sm btn-outline" onclick="removeAlertRecord('${alert.id}')" title="Dismiss record" style="padding:0.25rem 0.5rem;">
+            <i class="ph-bold ph-trash"></i>
+          </button>
+        </div>
+      `;
     } else {
       actionBtn = `
         <div style="display:inline-flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-          ${!alert.isAuthorized ? `
-            <button class="btn btn-sm btn-danger" onclick="openDispatchModalForAlert('${alert.id}')" title="Dispatch Tanod Mobile Patrol">
-              <i class="ph-bold ph-police-car"></i> Dispatch
-            </button>
-          ` : ''}
-          <button class="btn btn-sm btn-success" onclick="resolveIncident('${alert.id}')" title="Mark physical cage checked, fixed, and re-arm pole to secure">
+          <button class="btn btn-sm btn-success" onclick="resolveIncident('${alert.id}')" title="Mark housing checked and re-arm pole to secure">
             <i class="ph-bold ph-check-circle"></i> Mark Fixed
           </button>
         </div>
@@ -781,7 +418,7 @@ function renderAlertTable() {
     }
 
     tr.innerHTML = `
-      <td>${sevPill}</td>
+      <td>${typePill}</td>
       <td><strong>${alert.poleCode}</strong></td>
       <td style="font-size:0.75rem; color:var(--ink-secondary); max-width:180px;">${loc}</td>
       <td>
@@ -800,13 +437,13 @@ function renderAlertTable() {
 
 // Maintenance Log Book Table
 function renderMaintenanceTable() {
-  const tbody = document.getElementById("maintenanceTableBody");
+  const tbody = $("maintenanceTableBody");
   tbody.innerHTML = "";
 
   if (MAINTENANCE_ORDERS.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" style="text-align:center; padding: 2.5rem 1rem; color:var(--ink-muted);">
+        <td colspan="7" style="text-align:center; padding: 2.5rem 1rem; color:var(--ink-muted);">
           No active or past maintenance work logged yet.
         </td>
       </tr>
@@ -818,7 +455,7 @@ function renderMaintenanceTable() {
     const tr = document.createElement("tr");
 
     const statusPill = order.active
-      ? `<span class="status-pill maint"><i class="ph-bold ph-circle-notch"></i> Active Window</span>`
+      ? `<span class="status-pill maint"><i class="ph-bold ph-circle-notch"></i> Active</span>`
       : `<span class="status-pill ok"><i class="ph-bold ph-check"></i> Completed</span>`;
 
     const action = order.active
@@ -830,7 +467,6 @@ function renderMaintenanceTable() {
       <td><strong>${order.poleCode}</strong></td>
       <td>${order.technician}</td>
       <td>${order.task}</td>
-      <td style="font-size:0.75rem; color:var(--ink-secondary);">${order.bitId}</td>
       <td style="font-size:0.75rem;">${order.validUntil}</td>
       <td>${statusPill}</td>
       <td>${action}</td>
@@ -842,8 +478,8 @@ function renderMaintenanceTable() {
 
 // Dropdown population
 function populateDropdowns() {
-  const simSel = document.getElementById("simTargetPoleSelect");
-  const maintSel = document.getElementById("maintPoleSelect");
+  const simSel = $("simTargetPoleSelect");
+  const maintSel = $("maintPoleSelect");
 
   simSel.innerHTML = "";
   maintSel.innerHTML = "";
@@ -864,97 +500,81 @@ function populateDropdowns() {
 }
 
 // ==========================================
-// 5. SIMULATION & FIELD HARDWARE ACTIONS
+// 4. DEMO SIMULATOR (stands in for the field hardware)
 // ==========================================
 function toggleSimDrawer() {
-  document.getElementById("simDrawer").classList.toggle("open");
+  $("simDrawer").classList.toggle("open");
 }
 
 function onSimPoleChange(val) {
   selectPole(parseInt(val, 10));
 }
 
-function fireSimAlert(level) {
-  const poleId = parseInt(document.getElementById("simTargetPoleSelect").value, 10);
-  executeSimTrigger(poleId, level);
+function fireSimTrip() {
+  const poleId = parseInt($("simTargetPoleSelect").value, 10);
+  executeSimTrigger(poleId);
 }
 
-function triggerPoleSimAction(poleId, level) {
-  executeSimTrigger(poleId, level);
+function fireSimReset() {
+  const poleId = parseInt($("simTargetPoleSelect").value, 10);
+  resetPoleAction(poleId);
 }
 
-function executeSimTrigger(poleId, level) {
+// Proposal rule: a sensor trip with an active maintenance-log entry is authorized work (no alarm);
+// a trip with no log entry is treated as theft and an SMS goes to the barangay maintenance office.
+function executeSimTrigger(poleId) {
   const p = POLES.find(x => x.id === poleId);
   if (!p) return;
 
-  const now = new Date();
-  const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} PHT`;
+  const timeStr = nowPHT();
+  const logged = hasActiveLog(poleId);
 
-  // Proposal rule: Check if active maintenance log exists for this pole
-  const hasAuthLog = MAINTENANCE_ORDERS.some(o => o.poleId === poleId && o.active);
+  p.triggered = true;
+  p.status = logged ? 'maint' : 'alert';
 
-  let title = "";
-  let desc = "";
-
-  if (level === 1) {
-    p.status = hasAuthLog ? 'maint' : 'l1';
-    p.vibration = 0.16;
-    title = `Level 1 Vibration at ${p.code}`;
-    desc = `SW-420 sensor registered 0.16g. Incidental contact, wind gust, or light cage bump.`;
-  } else if (level === 2) {
-    p.status = hasAuthLog ? 'maint' : 'l2';
-    p.vibration = 0.58;
-    p.screws = hasAuthLog ? "Access Panel Opened (Permitted)" : "Torx Security Screws Being Tampered!";
-    title = `Level 2: Sustained Cage Movement at ${p.code}`;
-    desc = `Continuous movement detected on steel mesh frame. Suspected theft attempt in progress.`;
-  } else if (level === 3) {
-    p.status = 'priority';
-    p.vibration = 1.35;
-    p.batteryV = 0.0;
-    p.batteryPct = 0;
-    p.screws = "FORCED ENTRY / PANEL REMOVED";
-    title = `PRIORITY: SOLAR PANEL INFILTRATED AT ${p.code}!`;
-    desc = `Cage breached! Solar panel disconnected or power cut. Suspected theft in progress!`;
-  }
-
-  // Play audio alarm
-  playToneAlert(level);
-
-  // Add alert to queue
-  const alertItem = {
-    id: `ALT-${Date.now().toString().slice(-4)}`,
-    poleId: p.id,
-    poleCode: p.code,
-    level: level,
-    title: title,
-    desc: desc,
-    timestamp: timeStr,
-    isAuthorized: hasAuthLog,
-    smsSent: `SMS to Tanod Desk (+63 917 555 1234)`,
-    status: hasAuthLog ? "Authorized Work (Safe)" : "Requires Tanod Dispatch"
-  };
+  const alertItem = logged
+    ? {
+      id: `ALT-${Date.now().toString().slice(-4)}`,
+      poleId: p.id,
+      poleCode: p.code,
+      type: "logged",
+      title: "Housing Access Matched Log",
+      desc: "Sensor tripped during logged maintenance work. No alarm sent.",
+      timestamp: timeStr,
+      isAuthorized: true,
+      smsSent: "No SMS (logged work)",
+      status: "Logged"
+    }
+    : {
+      id: `ALT-${Date.now().toString().slice(-4)}`,
+      poleId: p.id,
+      poleCode: p.code,
+      type: "alert",
+      title: `Unlogged Housing Access at ${p.code}`,
+      desc: "SW-420 sensor tripped with no maintenance-log entry. Possible panel theft.",
+      timestamp: timeStr,
+      isAuthorized: false,
+      smsSent: "SMS sent to Maintenance Office",
+      status: "Needs Check"
+    };
 
   ALERT_QUEUE.unshift(alertItem);
 
-  // Add to Activity Stream
   ACTIVITY_STREAM.unshift({
     id: Date.now(),
-    dotColor: hasAuthLog ? 'purple' : level === 3 ? 'red' : 'amber',
-    title: `${p.code}: ${title}`,
-    desc: desc,
+    dotColor: logged ? 'purple' : 'red',
+    title: `${p.code}: ${alertItem.title}`,
+    desc: alertItem.desc,
     time: timeStr
   });
 
   selectPole(poleId);
   renderAll();
 
-  if (hasAuthLog) {
-    showToast(`Notice: Alert on ${p.code} matches active maintenance permit. False alarm suppressed.`, "info");
+  if (logged) {
+    showToast(`Sensor trip on ${p.code} matches an active maintenance log. No alarm sent.`, "info");
   } else {
-    showToast(`ALERT LEVEL ${level} on ${p.code}! Automated SMS transmitted.`, "error");
-    if (level >= 2) {
-      showCriticalBanner(p.code, level, desc);
-    }
+    showToast(`TAMPER ALERT on ${p.code}! SMS sent to the Barangay Maintenance Office.`, "error");
   }
 }
 
@@ -962,69 +582,60 @@ function resetPoleAction(poleId) {
   const p = POLES.find(x => x.id === poleId);
   if (!p) return;
 
-  p.status = 'ok';
-  p.vibration = 0.02;
-  p.screws = "All 12 Pin-in-Torx Secured";
-  p.batteryV = 12.8;
-  p.batteryPct = 94;
-  p.lastPing = "Just now";
+  p.triggered = false;
+  p.status = hasActiveLog(poleId) ? 'maint' : 'ok';
 
   ALERT_QUEUE.forEach(a => {
-    if (a.poleId === poleId) a.status = "Resolved";
+    if (a.poleId === poleId && a.type === 'alert') a.status = "Resolved";
   });
 
-  hideCriticalBanner();
-  showToast(`${p.code} re-armed to Secure status.`, "success");
+  showToast(p.status === 'ok' ? `${p.code} re-armed to Secure status.` : `${p.code} sensor reset. Maintenance log still active.`, "success");
   renderAll();
 }
 
-function fireSimHeartbeat() {
-  POLES.forEach(p => {
-    p.lastPing = "Just now (SMS Verified)";
-  });
-  showToast("SIM800L Daily 24hr Heartbeat received from all 10 streetlights! 100% online.", "success");
-  renderAll();
-}
-
-function showCriticalBanner(code, level, msg) {
-  const banner = document.getElementById("criticalBanner");
-  document.getElementById("bannerTitle").textContent = `ALERT LEVEL ${level}: ACTIVE BREACH AT ${code}`;
-  document.getElementById("bannerDesc").textContent = msg;
+function showCriticalBanner(code, msg) {
+  const banner = $("criticalBanner");
+  $("bannerTitle").textContent = `TAMPER ALERT: UNLOGGED ACCESS AT ${code}`;
+  $("bannerDesc").textContent = msg;
   banner.classList.remove("hidden");
 }
 
 function hideCriticalBanner() {
-  document.getElementById("criticalBanner").classList.add("hidden");
+  $("criticalBanner").classList.add("hidden");
 }
 
 function updateCriticalBanner() {
-  const urgent = ALERT_QUEUE.find(a => !a.isAuthorized && a.status !== 'Resolved' && a.level >= 2);
+  const urgent = ALERT_QUEUE.find(a => a.type === 'alert' && a.status !== 'Resolved');
   if (urgent) {
-    showCriticalBanner(urgent.poleCode, urgent.level, urgent.desc);
+    showCriticalBanner(urgent.poleCode, "SMS sent to the Barangay Maintenance Office. Please check the housing.");
   } else {
     hideCriticalBanner();
   }
 }
 
+function resolveCurrentCriticalAlert() {
+  const urgent = ALERT_QUEUE.find(a => a.type === 'alert' && a.status !== 'Resolved');
+  if (urgent) resolveIncident(urgent.id);
+}
+
 // ==========================================
-// 6. MAINTENANCE & WORK ORDERS
+// 5. MAINTENANCE LOG
 // ==========================================
 function openNewLogModal() {
-  document.getElementById("maintPoleSelect").value = selectedPoleId;
-  document.getElementById("maintModal").classList.remove("hidden");
+  $("maintPoleSelect").value = selectedPoleId;
+  $("maintModal").classList.remove("hidden");
 }
 
 function closeMaintModal() {
-  document.getElementById("maintModal").classList.add("hidden");
+  $("maintModal").classList.add("hidden");
 }
 
 function submitNewMaintenance(e) {
   e.preventDefault();
-  const poleId = parseInt(document.getElementById("maintPoleSelect").value, 10);
-  const tech = document.getElementById("maintTechInput").value;
-  const task = document.getElementById("maintTaskSelect").value;
-  const bit = document.getElementById("maintBitSelect").value;
-  const hours = document.getElementById("maintDurationSelect").value;
+  const poleId = parseInt($("maintPoleSelect").value, 10);
+  const tech = $("maintTechInput").value;
+  const task = $("maintTaskSelect").value;
+  const hours = $("maintDurationSelect").value;
 
   const pole = POLES.find(p => p.id === poleId);
 
@@ -1034,7 +645,6 @@ function submitNewMaintenance(e) {
     poleCode: pole ? pole.code : `POLE-${poleId}`,
     technician: tech,
     task: task,
-    bitId: bit,
     validUntil: `Next ${hours} Hours`,
     active: true,
     loggedAt: "Just now"
@@ -1044,11 +654,10 @@ function submitNewMaintenance(e) {
 
   if (pole && pole.status === 'ok') {
     pole.status = 'maint';
-    pole.screws = "Permitted Maintenance Window";
   }
 
   closeMaintModal();
-  showToast(`Work order registered for ${pole.code}. Driver bit: ${bit}.`, "success");
+  showToast(`Maintenance logged for ${pole.code}. Access during this window will not trigger an alarm.`, "success");
   renderAll();
 }
 
@@ -1057,9 +666,9 @@ function completeWorkOrder(orderId) {
   if (order) {
     order.active = false;
     const p = POLES.find(x => x.id === order.poleId);
-    if (p && p.status === 'maint') {
+    if (p && p.status === 'maint' && !hasActiveLog(p.id)) {
       p.status = 'ok';
-      p.screws = "All 12 Pin-in-Torx Secured";
+      p.triggered = false;
     }
     showToast(`Work order ${orderId} closed. Pole re-armed.`, "info");
     renderAll();
@@ -1067,46 +676,8 @@ function completeWorkOrder(orderId) {
 }
 
 // ==========================================
-// 7. TANOD DISPATCH & TRIAGE
+// 6. ALERT HANDLING
 // ==========================================
-let dispatchTargetAlertId = null;
-
-function openDispatchModal() {
-  const urgent = ALERT_QUEUE.find(a => !a.isAuthorized && a.status !== 'Resolved');
-  openDispatchModalForAlert(urgent ? urgent.id : null);
-}
-
-function openDispatchModalForAlert(alertId) {
-  dispatchTargetAlertId = alertId;
-  const alert = ALERT_QUEUE.find(a => a.id === alertId);
-  const poleId = alert ? alert.poleId : selectedPoleId;
-  const pole = POLES.find(p => p.id === poleId);
-
-  document.getElementById("dispatchModalTarget").textContent = `Target: ${pole ? pole.code : 'POLE-04'}`;
-  document.getElementById("dispatchModalLocation").textContent = pole ? pole.loc : "Cogunan Rural Road Segment";
-
-  document.getElementById("dispatchModal").classList.remove("hidden");
-}
-
-function closeDispatchModal() {
-  document.getElementById("dispatchModal").classList.add("hidden");
-}
-
-function confirmTanodDispatch() {
-  const unit = document.getElementById("dispatchUnitSelect").value;
-  const alert = ALERT_QUEUE.find(a => a.id === dispatchTargetAlertId);
-
-  if (alert) {
-    alert.status = `Dispatched (${unit})`;
-    alert.smsSent = `DISPATCHED: ${unit} on route`;
-  }
-
-  closeDispatchModal();
-  hideCriticalBanner();
-  showToast(`URGENT: ${unit} dispatched! Radio & SMS broadcast sent.`, "error");
-  renderAll();
-}
-
 function resolveIncident(alertId) {
   const alert = ALERT_QUEUE.find(a => a.id === alertId);
   if (alert) {
@@ -1116,14 +687,19 @@ function resolveIncident(alertId) {
   }
 }
 
+function removeAlertRecord(alertId) {
+  ALERT_QUEUE = ALERT_QUEUE.filter(a => a.id !== alertId);
+  renderAll();
+}
+
 function clearResolvedIncidents() {
-  ALERT_QUEUE = ALERT_QUEUE.filter(a => a.status !== 'Resolved' && !a.status.includes('Resolved'));
-  showToast("Resolved incident records cleared from active view.", "info");
+  ALERT_QUEUE = ALERT_QUEUE.filter(a => a.status !== 'Resolved');
+  showToast("Resolved alert records cleared from active view.", "info");
   renderAll();
 }
 
 // ==========================================
-// 8. TAB NAVIGATION SYSTEM
+// 7. TAB NAVIGATION SYSTEM
 // ==========================================
 function switchMainTab(tabKey) {
   currentTab = tabKey;
@@ -1161,7 +737,7 @@ function selectPole(id) {
 }
 
 // ==========================================
-// 9. THREE.JS 3D STREET & TWIN SCENE
+// 8. THREE.JS 3D STREET & SITE SCENE
 // ==========================================
 let scene3dController = null;
 
@@ -1514,15 +1090,13 @@ function initThreeJsScene() {
     poleMeshes.forEach(item => {
       const p = item.pole;
       let colorHex = 0x3b82f6; // ok
-      if (p.status === 'l1') colorHex = 0xf59e0b;
-      if (p.status === 'l2') colorHex = 0xf97316;
-      if (p.status === 'priority') colorHex = 0xef4444;
+      if (p.status === 'alert') colorHex = 0xef4444;
       if (p.status === 'maint') colorHex = 0x8b5cf6;
 
       item.cage.material.color.setHex(colorHex);
 
       const isSelected = p.id === selectedPoleId;
-      const isBreached = p.status === 'priority' || p.status === 'l2';
+      const isBreached = p.status === 'alert';
 
       item.ring.material.opacity = isSelected || isBreached ? 0.9 : 0;
       if (isBreached) {
@@ -1612,7 +1186,7 @@ function zoom3D(delta) { if (scene3dController) scene3dController.zoom(delta); }
 function rotate3D() { if (scene3dController) scene3dController.rotate(); }
 
 // ==========================================
-// TIME OF DAY & DARK MODE SIMULATOR
+// TIME OF DAY & DARK MODE
 // ==========================================
 let currentTimeMode = "day";
 let autoCycleTimer = null;
@@ -1635,21 +1209,6 @@ function setTimeOfDay(mode) {
   // UI Dark Mode Toggle (Evening turns on Dark Mode UI)
   const isDark = (mode === 'evening');
   document.body.classList.toggle("theme-dark", isDark);
-
-  // Weather pill in header
-  const weatherWidget = document.querySelector(".weather-widget-clean");
-  if (weatherWidget) {
-    if (mode === 'day') {
-      weatherWidget.innerHTML = `<i class="ph-bold ph-sun" style="color:#f59e0b;"></i><span>29°C</span>`;
-      weatherWidget.title = "Day: 12:00 PM • Solar Noon (Panels Peak Charging • Light UI)";
-    } else if (mode === 'afternoon') {
-      weatherWidget.innerHTML = `<i class="ph-bold ph-sun-horizon" style="color:#f97316;"></i><span>27°C</span>`;
-      weatherWidget.title = "Afternoon: 5:00 PM • Golden Hour (Sunset Transition)";
-    } else if (mode === 'evening') {
-      weatherWidget.innerHTML = `<i class="ph-bold ph-cloud-moon" style="color:#818cf8;"></i><span>24°C</span>`;
-      weatherWidget.title = "Evening: 6:30 PM • Dusk (Streetlight LEDs ON • Dark Mode UI)";
-    }
-  }
 
   // Toast feedback
   const descriptions = {
@@ -1958,7 +1517,7 @@ function setMobileNav(tabKey) {
 // Sync mobile alert badge whenever the sidebar badge updates
 (function patchMobileBadge() {
   const mobileBadge = document.getElementById('mobileBadgeAlerts');
-  const railBadge   = document.getElementById('railAlertCount');
+  const railBadge = document.getElementById('railAlertCount');
   if (!railBadge) {
     if (document.readyState !== 'complete') {
       window.addEventListener('load', patchMobileBadge);
@@ -1967,7 +1526,7 @@ function setMobileNav(tabKey) {
   }
   const observer = new MutationObserver(() => {
     const hidden = railBadge.classList.contains('hidden');
-    const count  = railBadge.textContent;
+    const count = railBadge.textContent;
     if (mobileBadge) {
       if (hidden || count === '0') {
         mobileBadge.style.display = 'none';

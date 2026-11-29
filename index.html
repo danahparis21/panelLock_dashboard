@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PaneLock™ - Barangay Solar Streetlight Tamper & Telemetry Monitor</title>
+  <title>PaneLock - Barangay Solar Streetlight Tamper Alert Dashboard</title>
   <link rel="stylesheet" href="style.css">
   <!-- Phosphor Icons for modern, clean UI -->
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
@@ -35,7 +35,7 @@
             <i class="ph-bold ph-shield-check"></i>
           </div>
           <div class="login-brand-text">
-            <h2>PaneLock™</h2>
+            <h2>PaneLock</h2>
             <span class="login-brand-sub">Barangay Solar Security</span>
           </div>
         </div>
@@ -54,8 +54,10 @@
             <div class="login-hero-access-tag">
               <i class="ph-bold ph-lock-key"></i> Authorized Personnel Access
             </div>
-            <h1 class="login-greeting">A secure gateway to<br><span class="login-greeting-accent">barangay safety.</span></h1>
-            <p class="login-hero-desc">Monitor tamper events, dispatch tanod patrol, and manage the PaneLock solar cage network — built for Barangay Cogunan, Nasugbu.</p>
+            <h1 class="login-greeting">A secure gateway to<br><span class="login-greeting-accent">barangay
+                safety.</span></h1>
+            <p class="login-hero-desc">Monitor tamper alerts and keep the maintenance log for the PaneLock-protected
+              solar streetlights — built for Barangay Cogunan, Nasugbu.</p>
           </div>
 
           <!-- 3 Horizontal Feature Cards (Inspo Style) -->
@@ -63,17 +65,17 @@
             <div class="login-feat-card glow-card">
               <div class="login-feat-icon"><i class="ph-bold ph-wave-sine"></i></div>
               <strong>SW-420 Tamper</strong>
-              <span>Vibration Telemetry</span>
+              <span>Vibration Sensor</span>
             </div>
             <div class="login-feat-card glow-card">
               <div class="login-feat-icon"><i class="ph-bold ph-sim-card"></i></div>
               <strong>SIM800L SMS</strong>
-              <span>24hr Heartbeat</span>
+              <span>Instant Alerts</span>
             </div>
             <div class="login-feat-card glow-card">
               <div class="login-feat-icon"><i class="ph-bold ph-lock-laminated"></i></div>
-              <strong>Pin-in-Torx</strong>
-              <span>Steel Mesh Cage</span>
+              <strong>Steel Housing</strong>
+              <span>Hasp &amp; Padlock</span>
             </div>
           </div>
         </div>
@@ -83,7 +85,7 @@
           <div id="loginPole3d" class="login-pole-canvas"></div>
           <div class="login-3d-hint">
             <span class="login-3d-dot"></span>
-            <span>Drag to rotate PaneLock™ Pole</span>
+            <span>Drag to rotate PaneLock Pole</span>
           </div>
         </div>
 
@@ -99,7 +101,7 @@
                   <i class="ph-bold ph-shield-check"></i>
                 </div>
                 <h3>PaneLock Portal</h3>
-                <p>Secure Tamper-Detection &amp; Tanod Dispatch</p>
+                <p>Tamper Alerts &amp; Maintenance Log</p>
               </div>
 
               <!-- Auth form -->
@@ -107,9 +109,7 @@
                 <div class="form-group">
                   <label for="loginRole"><i class="ph-bold ph-identification-badge"></i> Personnel Role</label>
                   <select id="loginRole" class="form-select">
-                    <option value="Tanod Duty Officer">Tanod Duty Officer (Barangay Security Desk)</option>
-                    <option value="Engr. Jared Abellera">Engr. Jared Abellera (Maintenance Lead)</option>
-                    <option value="Hon. Barangay Captain">Hon. Barangay Captain (LGU Executive)</option>
+                    <option value="Maintenance Staff">Barangay Maintenance Staff (Maintenance Office)</option>
                   </select>
                 </div>
 
@@ -118,7 +118,7 @@
                     <label for="loginPasscode"><i class="ph-bold ph-lock-simple"></i> Passcode / PIN</label>
                   </div>
                   <div class="login-pass-wrapper">
-                    <input type="password" id="loginPasscode" class="form-input" value="cogunan2026" required placeholder="Enter your passcode">
+                    <input type="password" id="loginPasscode" class="form-input" placeholder="Enter passcode (demo)">
                     <button type="button" class="login-eye-btn" onclick="toggleLoginPasscode(this)" tabindex="-1">
                       <i class="ph-bold ph-eye"></i>
                     </button>
@@ -132,45 +132,18 @@
                   </button>
                 </div>
 
-                <!-- Security trust row -->
-                <div class="login-trust-row">
-                  <span class="login-trust-item"><i class="ph-bold ph-lock-simple"></i> Secure Login</span>
-                  <span class="login-trust-item"><i class="ph-bold ph-shield-check"></i> SMS Verified</span>
-                  <span class="login-trust-item"><i class="ph-bold ph-key"></i> Bit-Key Auth</span>
-                </div>
-
-                <!-- Divider -->
-                <div class="login-divider"><span>Quick Demo Access</span></div>
-
-                <div class="roles-grid">
-                  <button type="button" class="btn-role-chip glow-chip"
-                    onclick="quickSelectRole('Tanod Duty Officer', 'Barangay Police & Security')">
-                    <i class="ph-bold ph-shield"></i>
-                    <span>Tanod Officer</span>
-                  </button>
-                  <button type="button" class="btn-role-chip glow-chip"
-                    onclick="quickSelectRole('Engr. Jared Abellera', 'Maintenance Lead')">
-                    <i class="ph-bold ph-wrench"></i>
-                    <span>Maintenance</span>
-                  </button>
-                  <button type="button" class="btn-role-chip glow-chip"
-                    onclick="quickSelectRole('Hon. Barangay Captain', 'Executive LGU Office')">
-                    <i class="ph-bold ph-buildings"></i>
-                    <span>Brgy Captain</span>
-                  </button>
-                </div>
               </form>
             </div>
           </div>
 
-          <p class="login-footer-note">By signing in, you agree to Barangay Cogunan's <span>Security &amp; Data Policy</span>.</p>
+          <p class="login-footer-note">For authorized <span>barangay maintenance personnel</span> only.</p>
         </div>
       </div>
 
       <!-- Bottom Bar -->
       <footer class="login-bottombar">
-        <span>© 2026 PaneLock™ • Barangay Cogunan, Nasugbu, Batangas • 10-Pole Pilot</span>
-        <span>Powered by <strong>Team Hot Wheels</strong></span>
+        <span>© 2026 PaneLock • Barangay Cogunan, Nasugbu, Batangas • 10-Pole Pilot</span>
+        <span>Prepared by <strong>Team HW</strong></span>
       </footer>
     </div>
   </div>
@@ -181,7 +154,7 @@
     <!-- Left Slim Navigation Rail -->
     <aside class="app-sidebar">
       <div class="sidebar-top">
-        <div class="app-logo" title="PaneLock™ Telemetry">
+        <div class="app-logo" title="PaneLock">
           <i class="ph-bold ph-shield-check"></i>
         </div>
 
@@ -201,14 +174,11 @@
       </div>
 
       <div class="sidebar-bottom">
-        <button class="btn-sidebar-icon" title="Toggle Hardware Simulation Console" onclick="toggleSimDrawer()">
+        <button class="btn-sidebar-icon" title="Demo Simulator" onclick="toggleSimDrawer()">
           <i class="ph-bold ph-broadcast"></i>
         </button>
-        <button class="btn-sidebar-icon" id="soundToggleBtn" title="Toggle Alarm Audio" onclick="toggleAudioSiren()">
-          <i id="soundIcon" class="ph-bold ph-speaker-high"></i>
-        </button>
-        <button class="user-avatar-btn" id="userAvatarBtn" title="Current Operator" onclick="logoutSession()">
-          <span id="avatarInitials">TO</span>
+        <button class="user-avatar-btn" id="userAvatarBtn" title="Sign out" onclick="logoutSession()">
+          <span id="avatarInitials">MS</span>
         </button>
       </div>
     </aside>
@@ -225,7 +195,6 @@
           </div>
           <div class="location-chip-clean">
             <span>Brgy. Cogunan, Nasugbu</span>
-            <i class="ph-bold ph-caret-down"></i>
           </div>
         </div>
 
@@ -239,25 +208,20 @@
         </nav>
 
         <div class="header-right">
-          <!-- Weather / Ambient Widget -->
-          <div class="weather-widget-clean" title="Nasugbu Ambient Weather">
-            <i class="ph-bold ph-sun"></i>
-            <span>29°C</span>
-          </div>
-
           <!-- Simulation Drawer Button -->
-          <button class="btn-sim-clean" onclick="toggleSimDrawer()" title="Hardware Telemetry Simulator">
+          <button class="btn-sim-clean" onclick="toggleSimDrawer()" title="Demo Simulator">
             <i class="ph-bold ph-lightning"></i>
             <span>Simulator</span>
           </button>
 
           <!-- User Badge -->
           <div class="user-pill-clean" onclick="logoutSession()" title="Click to Sign Out">
-            <div class="avatar-circle" id="headerAvatarCircle">TO</div>
+            <div class="avatar-circle" id="headerAvatarCircle">MS</div>
             <div style="display:flex; flex-direction:column; line-height:1.1;">
-              <span id="navUserName" class="user-name-clean">Tanod Desk</span>
-              <span id="navUserRole" style="font-size:0.65rem; color:var(--ink-muted); display:none;">Barangay Security
-                Desk</span>
+              <span id="navUserName" class="user-name-clean">Maintenance Staff</span>
+              <span id="navUserRole" style="font-size:0.65rem; color:var(--ink-muted); display:none;">Barangay
+                Maintenance
+                Office</span>
             </div>
             <i class="ph-bold ph-sign-out logout-icon-clean"></i>
           </div>
@@ -271,8 +235,9 @@
             <div class="sim-title">
               <i class="ph-bold ph-lightning"></i>
               <div>
-                <h3>PaneLock™ IoT Hardware Field Telemetry Simulator</h3>
-                <p>Simulate field events from the SW-420 tamper sensors & SIM800L GSM modules</p>
+                <h3>PaneLock Demo Simulator</h3>
+                <p>Demo only: simulates a sensor trip on a pole. The maintenance log decides whether an alert is sent.
+                </p>
               </div>
             </div>
             <button class="btn-sidebar-icon" onclick="toggleSimDrawer()"><i class="ph-bold ph-x"></i></button>
@@ -286,36 +251,20 @@
               </select>
             </div>
 
-            <div class="sim-actions-grid">
-              <button class="btn-trigger l1" onclick="fireSimAlert(1)">
-                <div class="trigger-icon"><i class="ph-bold ph-wave-sine"></i></div>
-                <div class="trigger-text">
-                  <strong>Simulate Level 1 Alert</strong>
-                  <span>Minor Vibration / Wind Gust</span>
-                </div>
-              </button>
-
-              <button class="btn-trigger l2" onclick="fireSimAlert(2)">
-                <div class="trigger-icon"><i class="ph-bold ph-warning"></i></div>
-                <div class="trigger-text">
-                  <strong>Simulate Level 2 Alert</strong>
-                  <span>Sustained Cage Movement / Breach</span>
-                </div>
-              </button>
-
-              <button class="btn-trigger priority" onclick="fireSimAlert(3)">
+            <div class="sim-actions-grid cols-2">
+              <button class="btn-trigger priority" onclick="fireSimTrip()">
                 <div class="trigger-icon"><i class="ph-bold ph-warning-octagon"></i></div>
                 <div class="trigger-text">
-                  <strong>Simulate Priority Alert!</strong>
-                  <span>Cage Forced / Panel Infiltrated</span>
+                  <strong>Simulate Sensor Trip</strong>
+                  <span>Alert if no log entry, no alarm if logged</span>
                 </div>
               </button>
 
-              <button class="btn-trigger heartbeat" onclick="fireSimHeartbeat()">
+              <button class="btn-trigger heartbeat" onclick="fireSimReset()">
                 <div class="trigger-icon"><i class="ph-bold ph-check-circle"></i></div>
                 <div class="trigger-text">
-                  <strong>Broadcast 24hr Heartbeat</strong>
-                  <span>SIM800L Daily Status SMS Check</span>
+                  <strong>Reset Pole to Secure</strong>
+                  <span>Clear the sensor and re-arm the pole</span>
                 </div>
               </button>
             </div>
@@ -327,14 +276,13 @@
       <div id="criticalBanner" class="critical-alert-bar hidden">
         <div class="alert-bar-left">
           <i class="ph-bold ph-warning-octagon alert-bar-icon-clean"></i>
-          <span id="bannerTitle" class="alert-bar-headline">ALERT LEVEL 3: ACTIVE BREACH AT POLE-03</span>
-          <span id="bannerDesc" class="alert-bar-subline">Tamper sensor tripped without maintenance permit!</span>
+          <span id="bannerTitle" class="alert-bar-headline">TAMPER ALERT: UNLOGGED ACCESS AT POLE-03</span>
+          <span id="bannerDesc" class="alert-bar-subline">Sensor tripped with no maintenance-log entry.</span>
         </div>
         <div class="alert-bar-actions">
           <button class="btn-alert-action success" onclick="resolveCurrentCriticalAlert()"><i
               class="ph-bold ph-check-circle"></i> Mark Fixed</button>
           <button class="btn-alert-action outline" onclick="switchMainTab('alerts')">View Alert</button>
-          <button class="btn-alert-action dispatch" onclick="openDispatchModal()">Dispatch Tanod</button>
         </div>
       </div>
 
@@ -353,7 +301,7 @@
                   <i class="ph-bold ph-cube"></i>
                   <div>
                     <h3>Live Site 3D Twin</h3>
-                    <span>Barangay Cogunan Road • 10 Solar Poles with PaneLock Cages</span>
+                    <span>Barangay Cogunan Road • 10 Solar Poles with PaneLock Housings</span>
                   </div>
                 </div>
 
@@ -417,20 +365,20 @@
 
                   <div class="unit-mini-stats">
                     <div class="unit-stat-mini">
-                      <span>Steel Cage</span>
-                      <strong id="floatCageStatus">Enclosure Secured</strong>
+                      <span>Housing</span>
+                      <strong id="floatCageStatus">Locked</strong>
                     </div>
                     <div class="unit-stat-mini">
-                      <span>SW-420 Vibration</span>
-                      <strong id="floatVibration">0.02 g</strong>
+                      <span>SW-420 Sensor</span>
+                      <strong id="floatVibration">Idle</strong>
                     </div>
                     <div class="unit-stat-mini">
-                      <span>GSM Signal</span>
-                      <strong id="floatGsm">-68 dBm</strong>
+                      <span>SMS Module</span>
+                      <strong id="floatGsm">Ready</strong>
                     </div>
                     <div class="unit-stat-mini">
-                      <span>Fasteners</span>
-                      <strong id="floatScrews" style="font-size:0.75rem;">12/12 Torx Locked</strong>
+                      <span>Maintenance Log</span>
+                      <strong id="floatScrews" style="font-size:0.75rem;">No Active Entry</strong>
                     </div>
                   </div>
                 </div>
@@ -454,33 +402,27 @@
 
                 <div class="fleet-headline-metric">
                   <span class="metric-big-num" id="kpiBigTotal">10</span>
-                  <span class="metric-big-label">Total Connected Systems</span>
+                  <span class="metric-big-label">Total PaneLock Units</span>
                 </div>
 
                 <!-- Segmented Progress Bar -->
                 <div class="segmented-progress-bar">
                   <div id="segOk" class="seg-fill ok" style="width: 100%;"></div>
-                  <div id="segL1" class="seg-fill l1" style="width: 0%;"></div>
-                  <div id="segL2" class="seg-fill l2" style="width: 0%;"></div>
                   <div id="segPriority" class="seg-fill priority" style="width: 0%;"></div>
                   <div id="segMaint" class="seg-fill maint" style="width: 0%;"></div>
                 </div>
 
-                <div class="fleet-breakdown-legend">
+                <div class="fleet-breakdown-legend cols-3">
                   <div class="breakdown-item">
                     <span class="breakdown-label"><span class="dot-indicator ok"></span> Normal</span>
                     <strong class="breakdown-val" id="cntOk">10</strong>
                   </div>
                   <div class="breakdown-item">
-                    <span class="breakdown-label"><span class="dot-indicator l1"></span> Vibration</span>
-                    <strong class="breakdown-val" id="cntL1">0</strong>
-                  </div>
-                  <div class="breakdown-item">
-                    <span class="breakdown-label"><span class="dot-indicator priority"></span> Breach</span>
+                    <span class="breakdown-label"><span class="dot-indicator priority"></span> Alert</span>
                     <strong class="breakdown-val" id="cntPriority">0</strong>
                   </div>
                   <div class="breakdown-item">
-                    <span class="breakdown-label"><span class="dot-indicator maint"></span> Work</span>
+                    <span class="breakdown-label"><span class="dot-indicator maint"></span> Maintenance</span>
                     <strong class="breakdown-val" id="cntMaint">0</strong>
                   </div>
                 </div>
@@ -489,7 +431,7 @@
               <!-- Live Activity Stream -->
               <div class="activity-stream-card">
                 <div class="card-title-row">
-                  <h3>Live Incident & Telemetry Stream</h3>
+                  <h3>Live Alert & Activity Stream</h3>
                   <a class="link-btn" onclick="switchMainTab('alerts')">Alert Log <i
                       class="ph-bold ph-arrow-up-right"></i></a>
                 </div>
@@ -502,83 +444,87 @@
             </div>
           </div>
 
-          <!-- Bottom: 4 Physical Security & Telemetry Cards (PaneLock Scope) -->
+          <!-- Bottom: 4 status cards (PaneLock scope: sensor, housing, maintenance log, SMS alert) -->
           <div class="telemetry-grid">
 
-            <!-- Card 1: SW-420 Tamper Waveform Monitor -->
+            <!-- Card 1: SW-420 Tamper Sensor -->
             <div class="tele-card">
               <div>
                 <div class="tele-header">
-                  <span class="tele-label"><i class="ph-bold ph-waveform"></i> SW-420 Vibration Telemetry</span>
+                  <span class="tele-label"><i class="ph-bold ph-waveform"></i> SW-420 Tamper Sensor</span>
                   <i class="ph-bold ph-arrow-up-right open-icon"></i>
                 </div>
                 <div class="tele-value-block">
-                  <div class="tele-val-big" id="teleVibVal">0.02 <span class="tele-val-unit">g (Idle)</span></div>
-                  <span id="teleVibBadge" class="tele-badge optimal">● Calm / Normal</span>
+                  <div class="tele-val-big" id="teleVibVal">Idle <span class="tele-val-unit">SW-420</span></div>
+                  <span id="teleVibBadge" class="tele-badge optimal">● Normal</span>
                 </div>
               </div>
 
               <div class="tele-chart-wrapper">
                 <svg id="teleVibSvg" class="tele-chart-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
-                  <!-- Waveform bars injected dynamically by app.js -->
+                  <!-- Sensor activity bars injected dynamically by app.js -->
                 </svg>
               </div>
             </div>
 
-            <!-- Card 2: SIM800L GSM Signal & Heartbeat -->
+            <!-- Card 2: Locked Steel Housing -->
             <div class="tele-card">
               <div>
                 <div class="tele-header">
-                  <span class="tele-label"><i class="ph-bold ph-broadcast"></i> SIM800L GSM Telemetry</span>
+                  <span class="tele-label"><i class="ph-bold ph-shield-check"></i> Locked Steel Housing</span>
                   <i class="ph-bold ph-arrow-up-right open-icon"></i>
                 </div>
                 <div class="tele-value-block">
-                  <div class="tele-val-big" id="teleGsmVal">-68 <span class="tele-val-unit">dBm</span></div>
-                  <p class="tele-subtext">Daily Status Ping: 10/10 OK • 24hr Active</p>
-                </div>
-              </div>
-
-              <div class="tele-chart-wrapper">
-                <svg class="tele-chart-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
-                  <path d="M0,25 L15,22 L30,26 L45,20 L60,23 L75,18 L90,21 L100,19" fill="none" stroke="#06b6d4"
-                    stroke-width="2.2" stroke-linecap="round" />
-                  <circle cx="100" cy="19" r="3" fill="#06b6d4" />
-                </svg>
-              </div>
-            </div>
-
-            <!-- Card 3: Steel Cage & Pin-in-Torx Fasteners -->
-            <div class="tele-card">
-              <div>
-                <div class="tele-header">
-                  <span class="tele-label"><i class="ph-bold ph-shield-check"></i> Cage Fasteners &amp; Mesh</span>
-                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
-                </div>
-                <div class="tele-value-block">
-                  <div class="tele-val-big" id="teleFastenersVal">12 / 12 <span class="tele-val-unit">Torx Screws</span>
+                  <div class="tele-val-big" id="teleHousingVal">Locked <span class="tele-val-unit">Steel Housing</span>
                   </div>
-                  <p class="tele-subtext" id="teleFastenersSub">Welded Steel Mesh: Intact &amp; Armed</p>
+                  <p class="tele-subtext" id="teleHousingSub">Hasp &amp; padlock secured</p>
                 </div>
               </div>
 
               <div class="tele-chart-wrapper" style="align-items: center;">
                 <div class="battery-gauge-bar">
-                  <div id="teleFastenersFill" class="battery-gauge-fill"
+                  <div id="teleHousingFill" class="battery-gauge-fill"
                     style="width: 100%; background: var(--status-normal);"></div>
                 </div>
               </div>
             </div>
 
-            <!-- Card 4: Automated SMS Alert Dispatch Protocol -->
+            <!-- Card 3: Maintenance Log -->
             <div class="tele-card">
               <div>
                 <div class="tele-header">
-                  <span class="tele-label"><i class="ph-bold ph-paper-plane-tilt"></i> Automated SMS Dispatch</span>
+                  <span class="tele-label"><i class="ph-bold ph-wrench"></i> Maintenance Log</span>
                   <i class="ph-bold ph-arrow-up-right open-icon"></i>
                 </div>
                 <div class="tele-value-block">
-                  <div class="tele-val-big">&lt; 15s <span class="tele-val-unit">Automated SMS</span></div>
-                  <p class="tele-subtext">Target: Brgy. Maintenance &amp; Tanod Desk</p>
+                  <div class="tele-val-big" id="teleLogVal">1 Active <span class="tele-val-unit">Log Entries</span>
+                  </div>
+                  <p class="tele-subtext">Logged work does not trigger alarms</p>
+                </div>
+              </div>
+
+              <div class="tele-chart-wrapper">
+                <div
+                  style="display:flex; align-items:center; gap:0.4rem; width:100%; justify-content:space-between; font-size:0.68rem; font-weight:700; color:var(--ink-muted);">
+                  <span style="color:var(--brand-primary);"><i class="ph-bold ph-clipboard-text"></i> Register</span>
+                  <span>→</span>
+                  <span style="color:#06b6d4;"><i class="ph-bold ph-lock-key-open"></i> Access</span>
+                  <span>→</span>
+                  <span style="color:var(--status-normal);"><i class="ph-bold ph-lock-key"></i> Close</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Automated SMS Alert -->
+            <div class="tele-card">
+              <div>
+                <div class="tele-header">
+                  <span class="tele-label"><i class="ph-bold ph-paper-plane-tilt"></i> Automated SMS Alert</span>
+                  <i class="ph-bold ph-arrow-up-right open-icon"></i>
+                </div>
+                <div class="tele-value-block">
+                  <div class="tele-val-big">Instant <span class="tele-val-unit">SMS Alert</span></div>
+                  <p class="tele-subtext">Target: Brgy. Maintenance Office</p>
                 </div>
               </div>
 
@@ -589,7 +535,8 @@
                   <span>→</span>
                   <span style="color:#06b6d4;"><i class="ph-bold ph-sim-card"></i> SIM800L</span>
                   <span>→</span>
-                  <span style="color:var(--status-normal);"><i class="ph-bold ph-device-mobile"></i> Tanods</span>
+                  <span style="color:var(--status-normal);"><i class="ph-bold ph-device-mobile"></i> Maint.
+                    Office</span>
                 </div>
               </div>
             </div>
@@ -614,7 +561,7 @@
           <div class="alert-triage-container">
             <div class="alert-table-card">
               <div class="table-header-padding">
-                <h3 style="font-size:0.95rem; font-weight:800;">Real-Time Alert Event Queue</h3>
+                <h3 style="font-size:0.95rem; font-weight:800;">Alert Event Queue</h3>
                 <span style="font-size:0.75rem; color:var(--ink-muted);">Auto-Cross Referenced with Maintenance
                   Log</span>
               </div>
@@ -623,13 +570,13 @@
                 <table class="clean-table">
                   <thead>
                     <tr>
-                      <th>Severity</th>
+                      <th>Alert Type</th>
                       <th>Pole ID</th>
                       <th>Location</th>
                       <th>Event Triggered</th>
                       <th>Time (PHT)</th>
                       <th>Log Match Verification</th>
-                      <th>GSM SMS Broadcast</th>
+                      <th>SMS to Maintenance Office</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -643,21 +590,17 @@
             <!-- Side Protocol Guide -->
             <div class="alert-rule-side">
               <div class="info-guide-card">
-                <h4><i class="ph-bold ph-shield-warning"></i> Tri-Tier Response Protocol</h4>
+                <h4><i class="ph-bold ph-shield-warning"></i> How Alerts Work</h4>
                 <div class="tier-explainer-list">
-                  <div class="tier-item-box l1">
-                    <strong style="color:var(--status-level-1);">Level 1: Minor Vibration</strong>
-                    <p>Triggered by wind load or incidental bump. SW-420 logged for telemetry observation.</p>
-                  </div>
-                  <div class="tier-item-box l2">
-                    <strong style="color:var(--status-level-2);">Level 2: Sustained Cage Movement</strong>
-                    <p>Continuous vibration on steel mesh frame or access panel screws. Tanod patrol team dispatched.
-                    </p>
+                  <div class="tier-item-box"
+                    style="border-left: 4px solid var(--status-normal); background: var(--status-normal-soft);">
+                    <strong style="color:var(--status-normal);">Logged Access: Authorized Work</strong>
+                    <p>The housing is opened while a maintenance-log entry is active. No alarm and no SMS.</p>
                   </div>
                   <div class="tier-item-box l3">
-                    <strong style="color:var(--status-priority);">Priority: Critical Infiltration / Theft</strong>
-                    <p>Cage forced open, panel disconnected, or telemetry cut! Immediate Tanod mobile team & PNP
-                      dispatch.</p>
+                    <strong style="color:var(--status-priority);">Unlogged Access: Tamper Alert</strong>
+                    <p>The sensor trips with no matching log entry. An SMS alert goes to the Barangay Maintenance
+                      Office.</p>
                   </div>
                 </div>
               </div>
@@ -665,9 +608,10 @@
               <div class="info-guide-card">
                 <h4><i class="ph-bold ph-info"></i> False-Alarm Rule</h4>
                 <p style="font-size:0.78rem; color:var(--ink-secondary); line-height:1.5;">
-                  <strong>Rule from Project Proposal:</strong> When an alert matches a valid Maintenance Log permit, the
-                  system suppresses the sirens and marks it <em>[Authorized Work]</em>. Alerts without pre-logging are
-                  treated as <strong>theft in progress</strong>.
+                  <strong>Rule from Project Proposal:</strong> Scheduled repairs are pre-registered in the maintenance
+                  log so they do
+                  not trigger false alarms. Access that is not in the log is treated as a
+                  <strong>possible theft</strong>, and an SMS alert is sent.
                 </p>
               </div>
             </div>
@@ -680,7 +624,7 @@
           <div class="clean-page-header">
             <div class="page-title-group">
               <h2>Maintenance Log Book</h2>
-              <span class="page-subline">Pre-registration to avoid false alarms & security driver bit custody</span>
+              <span class="page-subline">Pre-register scheduled work to avoid false alarms</span>
             </div>
 
             <button class="btn btn-primary btn-sm" onclick="openNewLogModal()">
@@ -692,51 +636,40 @@
             <div class="maint-action-card">
               <h3><i class="ph-bold ph-shield-check"></i> Standard Operating Procedure</h3>
               <ol class="protocol-steps-list">
-                <li><strong>Pre-Registration:</strong> Before anyone climbs a pole or touches a cage, they register the
-                  pole number, task, and technician name with the maintenance office.</li>
-                <li><strong>Driver Bit Release:</strong> The technician signs out one of the registered 316 stainless
-                  pin-in-Torx security driver bits.</li>
-                <li><strong>Automated Matching:</strong> When the technician loosens the access panel, the SW-420 sensor
-                  fires an SMS alert. The dashboard automatically validates it against this log.</li>
-                <li><strong>Closure:</strong> Upon work completion, the cage is fastened, and the work order is marked
-                  completed to re-arm high-priority surveillance.</li>
+                <li><strong>Pre-Registration:</strong> Before anyone opens a housing, they register the pole number,
+                  task,
+                  and technician name with the maintenance office.</li>
+                <li><strong>Automated Matching:</strong> When the housing is opened, the SW-420 sensor trips. The
+                  dashboard
+                  checks it against this log. A logged entry is authorized work, so no alarm is sent.</li>
+                <li><strong>Closure:</strong> When the work is done, the housing is locked and the log entry is marked
+                  completed. Any later access without a log entry sends an SMS alert.</li>
               </ol>
             </div>
 
             <div class="driver-register-card">
-              <h3><i class="ph-bold ph-key"></i> Registered Security Bit Custody</h3>
+              <h3><i class="ph-bold ph-shield-check"></i> Access Rule</h3>
               <div class="bit-custody-list">
                 <div class="bit-custody-row">
                   <div class="bit-info-left">
-                    <i class="ph-bold ph-user-circle"></i>
+                    <i class="ph-bold ph-clipboard-text"></i>
                     <div>
-                      <strong>Bit #1: Engr. Jared Jeffrey Abellera</strong>
-                      <span>Maintenance Lead / Project Lead</span>
+                      <strong>Access with a log entry</strong>
+                      <span>Authorized work. No alarm, no SMS.</span>
                     </div>
                   </div>
-                  <span class="status-pill ok">● In Custody</span>
+                  <span class="status-pill ok">● Authorized</span>
                 </div>
 
                 <div class="bit-custody-row">
                   <div class="bit-info-left">
-                    <i class="ph-bold ph-user-circle"></i>
+                    <i class="ph-bold ph-warning"></i>
                     <div>
-                      <strong>Bit #2: Roel Bendaña</strong>
-                      <span>QA & Testing Field Lead</span>
+                      <strong>Access without a log entry</strong>
+                      <span>SMS alert to the Barangay Maintenance Office.</span>
                     </div>
                   </div>
-                  <span class="status-pill ok">● In Custody</span>
-                </div>
-
-                <div class="bit-custody-row">
-                  <div class="bit-info-left">
-                    <i class="ph-bold ph-archive"></i>
-                    <div>
-                      <strong>Bit #3: Barangay Safe Vault (Spare)</strong>
-                      <span>Barangay Captain Office Custody</span>
-                    </div>
-                  </div>
-                  <span class="status-pill l1">● Vault Storage</span>
+                  <span class="status-pill priority">● Tamper Alert</span>
                 </div>
               </div>
             </div>
@@ -744,7 +677,7 @@
 
           <div class="alert-table-card" style="margin-top: 1.5rem;">
             <div class="table-header-padding">
-              <h3 style="font-size:0.95rem; font-weight:800;">Active & Past Maintenance Work Orders</h3>
+              <h3 style="font-size:0.95rem; font-weight:800;">Active & Past Maintenance Log Entries</h3>
             </div>
             <div style="overflow-x: auto;">
               <table class="clean-table">
@@ -754,8 +687,7 @@
                     <th>Pole ID</th>
                     <th>Technician</th>
                     <th>Scheduled Task</th>
-                    <th>Security Bit ID</th>
-                    <th>Permit Window</th>
+                    <th>Scheduled Time</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
@@ -768,16 +700,17 @@
           </div>
 
           <div class="proponents-card-bottom" style="margin-top: 1.5rem;">
-            <h5><i class="ph-bold ph-users-three"></i> Team Hot Wheels Project Proponents • Barangay Cogunan Deployment
+            <h5><i class="ph-bold ph-users-three"></i> SentriWorks Solutions (Team HW) Project Proponents • Barangay
+              Cogunan 10-Pole Pilot
             </h5>
             <div class="proponents-chips">
-              <span class="proponent-chip">Jared Jeffrey Abellera (Lead)</span>
-              <span class="proponent-chip">Mica Danah Paris (IoT Developer)</span>
-              <span class="proponent-chip">Gemwil Alcaraz (Security Analyst)</span>
-              <span class="proponent-chip">Roel Bendaña (QA Lead)</span>
-              <span class="proponent-chip">Sofia La-Arni Tapongco (Systems)</span>
-              <span class="proponent-chip">Theresa Valiente (Documentation)</span>
-              <span class="proponent-chip">Erich Castillo (Costing)</span>
+              <span class="proponent-chip">Jared Jeffrey Abellera (Project Lead)</span>
+              <span class="proponent-chip">Mica Danah Paris (Technical / IoT Developer)</span>
+              <span class="proponent-chip">Gemwil Alcaraz (Risk &amp; Security Analyst)</span>
+              <span class="proponent-chip">Roel Bendaña (QA &amp; Testing Lead)</span>
+              <span class="proponent-chip">Sofia La-Arni Tapongco (System / Requirements Analyst)</span>
+              <span class="proponent-chip">Theresa Valiente (Documentation &amp; Records Officer)</span>
+              <span class="proponent-chip">Erich Castillo (Budget &amp; Costing Officer)</span>
             </div>
           </div>
         </section>
@@ -811,81 +744,29 @@
           <div class="form-group">
             <label for="maintTaskSelect"><i class="ph-bold ph-clipboard-text"></i> Maintenance Activity:</label>
             <select id="maintTaskSelect" class="form-select" required>
-              <option value="Solar Panel Cleaning & Dust Wipe">Quarterly Solar Panel Cleaning & Dust Wipe</option>
-              <option value="Anti-Rust Paint Touch-up & Weld Check">Anti-Rust Paint Touch-up & Weld Inspection</option>
-              <option value="Security Screw & Gasket Replacement">Security Screw & Rubber Gasket Check</option>
-              <option value="SW-420 Sensor & GSM Module Test">SW-420 Sensor & SIM800L Test Trip</option>
-              <option value="LED Fixture / Solar Battery Inspection">LED Fixture & Battery Terminal Inspection</option>
+              <option value="Solar Panel Cleaning">Solar Panel Cleaning</option>
+              <option value="Solar Panel Repair / Replacement">Solar Panel Repair / Replacement</option>
+              <option value="Housing Hasp & Padlock Check">Housing Hasp &amp; Padlock Check</option>
+              <option value="SW-420 Sensor & SIM800L Test">SW-420 Sensor &amp; SIM800L Test</option>
+              <option value="LED Fixture / Battery Repair">LED Fixture / Battery Repair</option>
             </select>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.85rem;" class="form-group">
-            <div>
-              <label for="maintBitSelect"><i class="ph-bold ph-key"></i> Assigned Bit:</label>
-              <select id="maintBitSelect" class="form-select">
-                <option value="Bit #1 (Jared Abellera)">Bit #1 (Jared Abellera)</option>
-                <option value="Bit #2 (Roel Bendaña)">Bit #2 (Roel Bendaña)</option>
-                <option value="Bit #3 (Barangay Safe)">Bit #3 (Barangay Safe)</option>
-              </select>
-            </div>
-            <div>
-              <label for="maintDurationSelect"><i class="ph-bold ph-clock"></i> Permit Window:</label>
-              <select id="maintDurationSelect" class="form-select">
-                <option value="2">2 Hours (Standard)</option>
-                <option value="4">4 Hours</option>
-                <option value="8">Full Shift (8 Hrs)</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label for="maintDurationSelect"><i class="ph-bold ph-clock"></i> Scheduled Time:</label>
+            <select id="maintDurationSelect" class="form-select">
+              <option value="2">2 Hours (Standard)</option>
+              <option value="4">4 Hours</option>
+              <option value="8">Full Shift (8 Hrs)</option>
+            </select>
           </div>
         </div>
 
         <div class="modal-dialog-footer">
           <button type="button" class="btn btn-outline" onclick="closeMaintModal()">Cancel</button>
-          <button type="submit" class="btn btn-primary"><i class="ph-bold ph-check"></i> Register Work Permit</button>
+          <button type="submit" class="btn btn-primary"><i class="ph-bold ph-check"></i> Log Maintenance Work</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: TANOD PATROL DISPATCH ==================== -->
-  <div id="dispatchModal" class="modal-backdrop hidden">
-    <div class="modal-dialog-card">
-      <div class="modal-dialog-header">
-        <h3><i class="ph-bold ph-police-car" style="color:var(--status-priority);"></i> Emergency Tanod Patrol Dispatch
-        </h3>
-        <button class="btn-close-dialog" onclick="closeDispatchModal()"><i class="ph-bold ph-x"></i></button>
-      </div>
-
-      <div class="modal-dialog-body">
-        <div class="dispatch-target-card">
-          <h4 id="dispatchModalTarget">Target: POLE-04</h4>
-          <p id="dispatchModalLocation">Near Cogunan Elementary School Fence</p>
-          <div style="margin-top:0.35rem;">
-            <span class="dispatch-theft-pill">● ACTIVE THEFT IN PROGRESS</span>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-top:0;">
-          <label><i class="ph-bold ph-users"></i> Responding Patrol Team:</label>
-          <select id="dispatchUnitSelect" class="form-select">
-            <option value="Tanod Mobile Patrol Team Alpha">Tanod Mobile Patrol Team Alpha (Motorcycle Unit)</option>
-            <option value="Tanod Bantay Bayan Team Bravo">Tanod Bantay Bayan Team Bravo</option>
-            <option value="Nasugbu PNP Police Coordination">Nasugbu PNP Station 2 Liaison</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label><i class="ph-bold ph-radio"></i> Emergency Radio / SMS Dispatch Note:</label>
-          <textarea id="dispatchNotesText" class="form-input"
-            style="height:76px; resize:none;">ALERT: SW-420 tamper sensor tripped at target pole without active maintenance log permit. Suspected solar panel theft. Proceed immediately with searchlights and inspect cage integrity.</textarea>
-        </div>
-      </div>
-
-      <div class="modal-dialog-footer">
-        <button type="button" class="btn btn-outline" onclick="closeDispatchModal()">Cancel</button>
-        <button type="button" class="btn btn-danger" onclick="confirmTanodDispatch()"><i
-            class="ph-bold ph-paper-plane-tilt"></i> Transmit Urgent Dispatch</button>
-      </div>
     </div>
   </div>
 
